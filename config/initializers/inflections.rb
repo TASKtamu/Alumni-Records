@@ -14,3 +14,8 @@
 # ActiveSupport::Inflector.inflections(:en) do |inflect|
 #   inflect.acronym "RESTful"
 # end
+
+# Define irregular inflections for the "alumnus" -> "alumni" relationship.
+ActiveSupport::Inflector.inflections(:en) do |inflect|
+  inflect.irregular "alumnus", "alumni"
+end
