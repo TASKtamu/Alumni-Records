@@ -1,4 +1,4 @@
-gem 'concurrent-ruby', '1.3.4'
+gem "concurrent-ruby", "1.3.4"
 
 source "https://rubygems.org"
 
@@ -67,4 +67,4 @@ group :test do
   gem "simplecov", require: false
 end
 
-gem 'yaml_db' 
+gem "yaml_db"

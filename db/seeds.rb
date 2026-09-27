@@ -7,7 +7,7 @@ Alumnus.destroy_all
 Alumnus.create!([
   { name: "Jane Doe",   company: "Google",    role: "Software Engineer" },
   { name: "John Smith", company: "Microsoft", role: "Product Manager" },
-  { name: "Alex Chen",  company: "Meta",      role: "Data Scientist" },
+  { name: "Alex Chen",  company: "Meta",      role: "Data Scientist" }
 ])
 
 puts "Seeded #{Alumnus.count} alumni."
