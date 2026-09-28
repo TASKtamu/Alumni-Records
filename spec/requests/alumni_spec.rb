@@ -55,6 +55,7 @@ RSpec.describe "GET /alumni", type: :request do
       expect(response.body).to include("Email")
       expect(response.body).to include("LinkedIn")
       expect(response.body).to include("Company")
+      expect(response.body).to include("Role")
       expect(response.body).to include("Years Involved")
     end
   end
