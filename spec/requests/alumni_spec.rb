@@ -67,3 +67,81 @@ RSpec.describe "GET /alumni", type: :request do
     end
   end
 end
+
+# T5-6: Add new TASK alumni records
+# Acceptance criteria covered:
+#   1. A user can create a new alumni record by entering the required alumni information.
+#   2. Newly added alumni records are stored in the database and displayed in the alumni records.
+#   3. If required information is missing/invalid, the record is not added and the user is informed.
+#   4. New records and their information are correctly stored in the database.
+RSpec.describe "POST /alumni", type: :request do
+  context "with valid required information" do
+    it "creates a new alumni record" do
+      expect {
+        post alumni_path, params: {
+          alumnus: {
+            name: "Maria Lopez",
+            email: "maria@example.com",
+            linkedin_url: "https://linkedin.com/in/marialopez",
+            company: "Tesla",
+            role: "Engineer",
+            years_involved: "2023, 2024"
+          }
+        }
+      }.to change(Alumnus, :count).by(1)
+
+      alumnus = Alumnus.last
+
+      expect(alumnus.name).to eq("Maria Lopez")
+      expect(alumnus.email).to eq("maria@example.com")
+      expect(alumnus.linkedin_url).to eq("https://linkedin.com/in/marialopez")
+      expect(alumnus.company).to eq("Tesla")
+      expect(alumnus.role).to eq("Engineer")
+      expect(alumnus.years_involved).to eq("2023, 2024")
+
+      expect(response).to redirect_to(alumni_path)
+
+      follow_redirect!
+
+      expect(response.body).to include("Alumnus was successfully created.")
+      expect(response.body).to include("Maria Lopez")
+    end
+  end
+
+  context "when company and role are blank" do
+    it "still creates the alumni record" do
+      expect {
+        post alumni_path, params: {
+          alumnus: {
+            name: "Alex Rivera",
+            email: "alex@example.com",
+            linkedin_url: "https://linkedin.com/in/alexrivera",
+            company: "",
+            role: "",
+            years_involved: "2024"
+          }
+        }
+      }.to change(Alumnus, :count).by(1)
+    end
+  end
+
+  context "when required information is missing" do
+    it "does not create the alumni record (AC3)" do
+      expect {
+        post alumni_path, params: {
+          alumnus: {
+            name: "",
+            email: "missingname@example.com",
+            linkedin_url: "https://linkedin.com/in/missingname",
+            company: "Google",
+            role: "Engineer",
+            years_involved: "2024"
+          }
+        }
+      }.not_to change(Alumnus, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Name can&#39;t be blank")
+    end
+  end
+end

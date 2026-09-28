@@ -26,7 +26,7 @@ class AlumniController < ApplicationController
 
     respond_to do |format|
       if @alumnus.save
-        format.html { redirect_to @alumnus, notice: "Alumnus was successfully created." }
+        format.html { redirect_to alumni_path, notice: "Alumnus was successfully created." }
         format.json { render :show, status: :created, location: @alumnus }
       else
         format.html { render :new, status: :unprocessable_content }
@@ -66,6 +66,15 @@ class AlumniController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def alumnus_params
-      params.expect(alumnus: [ :name, :company, :role ])
+      params.expect(
+        alumnus: [
+          :name,
+          :email,
+          :linkedin_url,
+          :company,
+          :role,
+          :years_involved
+        ]
+      )
     end
 end

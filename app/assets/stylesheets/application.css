@@ -44,3 +44,23 @@
   padding: 6px 8px;
   min-width: 280px;
 }
+
+.not-available {
+  opacity: 0.25;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #a2a2a2;
+  font-style: italic;
+}
+
+.required {
+  color: #b00020;
+  font-weight: bold;
+}
+
+.required-note {
+  font-size: 0.85rem;
+  font-style: italic;
+}
