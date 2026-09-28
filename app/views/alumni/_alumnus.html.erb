@@ -2,7 +2,21 @@
   <td><%= alumnus.name %></td>
   <td><%= alumnus.email %></td>
   <td><%= alumnus.linkedin_url %></td>
-  <td><%= alumnus.company %></td>
-  <td><%= alumnus.role %></td>
+  <td>
+    <% if alumnus.company.present? %>
+      <%= alumnus.company %>
+    <% else %>
+      <span class="not-available">N/A</span>
+    <% end %>
+  </td>
+
+  <td>
+    <% if alumnus.role.present? %>
+      <%= alumnus.role %>
+    <% else %>
+      <span class="not-available">N/A</span>
+    <% end %>
+  </td>
+  
   <td><%= alumnus.years_involved %></td>
 </tr>

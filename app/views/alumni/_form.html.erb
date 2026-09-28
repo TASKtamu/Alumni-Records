@@ -11,9 +11,29 @@
     </div>
   <% end %>
 
+  <p class="required-note">
+    <span class="required">*</span> Required field
+  </p>
+
   <div>
-    <%= form.label :name, style: "display: block" %>
-    <%= form.text_field :name %>
+    <%= form.label :name, style: "display: block" do %>
+      Name <span class="required">*</span>
+    <% end %>
+    <%= form.text_field :name, placeholder: "ex: John Doe" %>
+  </div>
+
+  <div>
+    <%= form.label :email, style: "display: block" do %>
+      Email <span class="required">*</span>
+    <% end %>
+    <%= form.email_field :email, placeholder: "ex: username@example.com" %>
+  </div>
+
+  <div>
+    <%= form.label :linkedin_url, style: "display: block" do %>
+      LinkedIn <span class="required">*</span>
+    <% end %>
+    <%= form.url_field :linkedin_url, placeholder: "ex: https://www.linkedin.com/in/username" %>
   </div>
 
   <div>
@@ -24,6 +44,13 @@
   <div>
     <%= form.label :role, style: "display: block" %>
     <%= form.text_field :role %>
+  </div>
+
+  <div>
+    <%= form.label :years_involved, style: "display: block" do %>
+      Years Involved <span class="required">*</span>
+    <% end %>
+    <%= form.text_field :years_involved, placeholder: "ex: 2018, 2019" %>
   </div>
 
   <div>

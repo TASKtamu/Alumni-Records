@@ -25,7 +25,7 @@ class AlumniController < ApplicationController
 
     respond_to do |format|
       if @alumnus.save
-        format.html { redirect_to @alumnus, notice: "Alumnus was successfully created." }
+        format.html { redirect_to alumni_path, notice: "Alumnus was successfully created." }
         format.json { render :show, status: :created, location: @alumnus }
       else
         format.html { render :new, status: :unprocessable_content }

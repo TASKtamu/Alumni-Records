@@ -76,7 +76,7 @@ end
 #   4. New records and their information are correctly stored in the database.
 RSpec.describe "POST /alumni", type: :request do
   context "with valid required information" do
-    it "creates a new alumni record (AC1, AC2, AC4)" do
+    it "creates a new alumni record" do
       expect {
         post alumni_path, params: {
           alumnus: {
@@ -98,6 +98,13 @@ RSpec.describe "POST /alumni", type: :request do
       expect(alumnus.company).to eq("Tesla")
       expect(alumnus.role).to eq("Engineer")
       expect(alumnus.years_involved).to eq("2023, 2024")
+
+      expect(response).to redirect_to(alumni_path)
+
+      follow_redirect!
+
+      expect(response.body).to include("Alumnus was successfully created.")
+      expect(response.body).to include("Maria Lopez")
     end
   end
 
@@ -134,6 +141,7 @@ RSpec.describe "POST /alumni", type: :request do
       }.not_to change(Alumnus, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Name can&#39;t be blank")
     end
   end
 end
