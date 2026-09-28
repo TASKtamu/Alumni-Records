@@ -5,11 +5,15 @@
 <h1>Alumni</h1>
 
 <div id="alumni">
-  <% @alumni.each do |alumnus| %>
-    <%= render alumnus %>
-    <p>
-      <%= link_to "Show this alumnus", alumnus %>
-    </p>
+  <% if @alumni.empty? %>
+    <p>There are currently no alumni records to view.</p>
+  <% else %>
+    <% @alumni.each do |alumnus| %>
+      <%= render alumnus %>
+      <p>
+        <%= link_to "Show this alumnus", alumnus %>
+      </p>
+    <% end %>
   <% end %>
 </div>
 
