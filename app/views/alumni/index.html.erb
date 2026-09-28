@@ -1,20 +1,30 @@
 <p style="color: green"><%= notice %></p>
 
-<% content_for :title, "Alumni" %>
+<% content_for :title, "Alumni Records" %>
 
-<h1>Alumni</h1>
+<h1>Alumni Records</h1>
 
-<div id="alumni">
-  <% if @alumni.empty? %>
-    <p>There are currently no alumni records to view.</p>
-  <% else %>
-    <% @alumni.each do |alumnus| %>
-      <%= render alumnus %>
-      <p>
-        <%= link_to "Show this alumnus", alumnus %>
-      </p>
-    <% end %>
-  <% end %>
-</div>
+<% if @alumni.empty? %>
+  <p>There are currently no alumni records to view.</p>
+<% else %>
+  <table class="alumni-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>LinkedIn</th>
+        <th>Company</th>
+        <th>Role</th>
+        <th>Years Involved</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% @alumni.each do |alumnus| %>
+        <%= render alumnus %>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
 
 <%= link_to "New alumnus", new_alumnus_path %>

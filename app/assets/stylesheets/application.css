@@ -8,3 +8,21 @@
  *
  * Consider organizing styles into separate files for maintainability.
  */
+.alumni-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.alumni-table th,
+.alumni-table td {
+  padding: 12px 18px;
+  text-align: left;
+}
+
+.alumni-table th {
+  border-bottom: 2px solid #ccc;
+}
+
+.alumni-table td {
+  border-bottom: 1px solid #ddd;
+}
