@@ -65,6 +65,15 @@ class AlumniController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def alumnus_params
-      params.expect(alumnus: [ :name, :company, :role ])
+      params.expect(
+        alumnus: [
+          :name,
+          :email,
+          :linkedin_url,
+          :company,
+          :role,
+          :years_involved
+        ]
+      )
     end
 end
