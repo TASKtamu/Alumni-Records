@@ -5,9 +5,30 @@
 Alumnus.destroy_all
 
 Alumnus.create!([
-  { name: "Jane Doe",   company: "Google",    role: "Software Engineer" },
-  { name: "John Smith", company: "Microsoft", role: "Product Manager" },
-  { name: "Alex Chen",  company: "Meta",      role: "Data Scientist" }
+  {
+    name: "Jane Doe",
+    email: "jane.doe@example.com",
+    linkedin_url: "https://linkedin.com/in/janedoe",
+    company: "Google",
+    role: "Software Engineer",
+    years_involved: "2021, 2022"
+  },
+  {
+    name: "John Smith",
+    email: "john.smith@example.com",
+    linkedin_url: "https://linkedin.com/in/johnsmith",
+    company: "Microsoft",
+    role: "Product Manager",
+    years_involved: "2019, 2020"
+  },
+  {
+    name: "Alex Chen",
+    email: "alex.chen@example.com",
+    linkedin_url: "https://linkedin.com/in/alexchen",
+    company: "Meta",
+    role: "Data Scientist",
+    years_involved: "2022, 2023"
+  }
 ])
 
 puts "Seeded #{Alumnus.count} alumni."
