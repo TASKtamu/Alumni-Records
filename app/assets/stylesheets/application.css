@@ -26,6 +26,24 @@
 .alumni-table td {
   border-bottom: 1px solid #ddd;
 }
+/* T5-5: keep the search control visually separate from the records table */
+.alumni-search {
+  margin: 16px 0 24px;
+  padding: 12px 16px;
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.alumni-search label {
+  font-weight: bold;
+  margin-right: 8px;
+}
+
+.alumni-search input[type="search"] {
+  padding: 6px 8px;
+  min-width: 280px;
+}
 
 .not-available {
   opacity: 0.25;

@@ -3,7 +3,8 @@ class AlumniController < ApplicationController
 
   # GET /alumni or /alumni.json
   def index
-    @alumni = Alumnus.all
+    @query = params[:q]
+    @alumni = Alumnus.search(@query)
   end
 
   # GET /alumni/1 or /alumni/1.json

@@ -4,8 +4,22 @@
 
 <h1>Alumni Records</h1>
 
+<%= form_with url: alumni_path, method: :get, class: "alumni-search" do |form| %>
+  <%= form.label :q, "Search alumni records" %>
+  <%= form.search_field :q, value: @query,
+        placeholder: "Search by name, email, company, or role" %>
+  <%= form.submit "Search", name: nil %>
+  <% if @query.present? %>
+    <%= link_to "Clear search", alumni_path %>
+  <% end %>
+<% end %>
+
 <% if @alumni.empty? %>
-  <p>There are currently no alumni records to view.</p>
+  <% if @query.present? %>
+    <p>No alumni records matching "<%= @query %>" were found.</p>
+  <% else %>
+    <p>There are currently no alumni records to view.</p>
+  <% end %>
 <% else %>
   <table class="alumni-table">
     <thead>
