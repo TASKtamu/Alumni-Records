@@ -53,7 +53,11 @@ class AlumniController < ApplicationController
   def update
     respond_to do |format|
       if @alumnus.update(alumnus_params)
-        format.html { redirect_to @alumnus, notice: "Alumnus was successfully updated.", status: :see_other }
+        format.html do
+          redirect_to alumni_path,
+                      notice: "Alumnus was successfully updated.",
+                      status: :see_other
+        end
         format.json { render :show, status: :ok, location: @alumnus }
       else
         format.html { render :edit, status: :unprocessable_content }
