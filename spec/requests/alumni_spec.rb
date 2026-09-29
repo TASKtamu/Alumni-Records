@@ -58,6 +58,17 @@ RSpec.describe "GET /alumni", type: :request do
       expect(response.body).to include("Role")
       expect(response.body).to include("Years Involved")
     end
+
+    it "provides an edit link for each alumni record" do
+      get alumni_path
+      document = Nokogiri::HTML(response.body)
+
+      [ jane, john ].each do |alumnus|
+        row = document.at_css("#alumnus_#{alumnus.id}")
+        link = row.at_css("a[href='#{edit_alumnus_path(alumnus)}']")
+        expect(link).not_to be_nil
+      end
+    end
   end
 
   context "when there are no alumni records (rainy day, AC3)" do
@@ -305,5 +316,67 @@ RSpec.describe "GET /alumni sort and filter", type: :request do
 
   def table_body_text
     Nokogiri::HTML::Document.parse(response.body).at_css("table.alumni-table tbody")&.text.to_s
+  end
+end
+
+# T5-10: Update existing TASK alumni records
+# Acceptance criteria covered:
+#   1. A user can select an existing alumni record and update its information.
+#   2. Valid changes are stored and displayed in the records page.
+#   3. Missing required information prevents the update and displays an error.
+#   4. Information not modified remains unchanged.
+#   5. Successful updates remain stored on subsequent requests.
+RSpec.describe "PATCH /alumni/:id", type: :request do
+  let!(:alumnus) do
+    Alumnus.create!(
+      name: "Jane Doe",
+      email: "jane@example.com",
+      linkedin_url: "https://linkedin.com/in/janedoe",
+      company: "Google",
+      role: "Software Engineer",
+      years_involved: "2021, 2022"
+    )
+  end
+
+  context "with valid information" do
+    it "updates the alumni record and preserves unchanged fields" do
+      patch alumnus_path(alumnus), params: {
+        alumnus: {
+          company: "Microsoft"
+        }
+      }
+
+      alumnus.reload
+
+      expect(alumnus.company).to eq("Microsoft")
+      expect(alumnus.name).to eq("Jane Doe")
+      expect(alumnus.email).to eq("jane@example.com")
+      expect(alumnus.linkedin_url).to eq("https://linkedin.com/in/janedoe")
+      expect(alumnus.role).to eq("Software Engineer")
+      expect(alumnus.years_involved).to eq("2021, 2022")
+
+      expect(response).to redirect_to(alumni_path)
+
+      follow_redirect!
+
+      expect(response.body).to include("Alumnus was successfully updated.")
+      expect(response.body).to include("Microsoft")
+    end
+  end
+
+  context "with missing required information" do
+    it "does not update the alumni record and displays the validation error" do
+      patch alumnus_path(alumnus), params: {
+        alumnus: {
+          name: ""
+        }
+      }
+
+      alumnus.reload
+
+      expect(alumnus.name).to eq("Jane Doe")
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Name can&#39;t be blank")
+    end
   end
 end
