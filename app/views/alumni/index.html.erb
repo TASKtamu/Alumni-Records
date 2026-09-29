@@ -4,17 +4,34 @@
 
 <h1>Alumni Records</h1>
 
+<%= form_with url: alumni_path, method: :get, class: "alumni-filters" do |form| %>
+  <%= form.hidden_field :sort, value: @sort %>
+
+  <%= render "autocomplete_filter", form: form, field: :name, label: "Filter by name", value: @name_filter, options: @names %>
+  <%= render "autocomplete_filter", form: form, field: :company, label: "Filter by company", value: @company_filter, options: @companies %>
+  <%= render "autocomplete_filter", form: form, field: :role, label: "Filter by role", value: @role_filter, options: @roles %>
+
+  <%= form.submit "Filter" %>
+  <% if any_alumni_filters_applied? %>
+    <%= link_to "Clear filters", alumni_path(sort: @sort) %>
+  <% end %>
+<% end %>
+
 <% if @alumni.empty? %>
-  <p>There are currently no alumni records to view.</p>
+  <% if any_alumni_filters_applied? %>
+    <p>No alumni records matching the selected filters were found.</p>
+  <% else %>
+    <p>There are currently no alumni records to view.</p>
+  <% end %>
 <% else %>
   <table class="alumni-table">
     <thead>
       <tr>
-        <th>Name</th>
+        <th><%= sortable_alumni_header("Name", "name") %></th>
         <th>Email</th>
         <th>LinkedIn</th>
-        <th>Company</th>
-        <th>Role</th>
+        <th><%= sortable_alumni_header("Company", "company") %></th>
+        <th><%= sortable_alumni_header("Role", "role") %></th>
         <th>Years Involved</th>
       </tr>
     </thead>

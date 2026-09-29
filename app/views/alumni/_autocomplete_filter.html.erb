@@ -1,0 +1,10 @@
+<div class="autocomplete" data-controller="autocomplete" data-autocomplete-options-value="<%= options.to_json %>">
+  <%= form.label field, label %>
+  <%= form.search_field field, value: value,
+        placeholder: "Type a #{field}", autocomplete: "off",
+        data: {
+          autocomplete_target: "input",
+          action: "input->autocomplete#filter keydown->autocomplete#keydown blur->autocomplete#blur"
+        } %>
+  <ul class="autocomplete-list" data-autocomplete-target="list" hidden></ul>
+</div>

@@ -145,3 +145,165 @@ RSpec.describe "POST /alumni", type: :request do
     end
   end
 end
+
+# T5-7: Sort/Filter Alumni Records
+# Acceptance criteria covered:
+#   1. When a filter is selected, only alumni records matching the selected
+#      filter criteria are displayed.
+#   2. When a filter that matches no alumni records is selected, the
+#      application displays a message stating that no alumni records
+#      matching the criteria were found.
+#   3. Clearing any filters displays all alumni records again.
+#   4. Selecting a sorting option reorders the displayed alumni records
+#      according to the selected option.
+#   5. Sorting records does not remove any records from the set of
+#      displayed records.
+#   6. Sort/filter results accurately match the alumni information stored
+#      in the database.
+#   7. Sort/filter controls are clearly labeled and recognizable from the
+#      displayed alumni records.
+#   8. Sort/filter functionality depends on the corresponding fields being
+#      available in the alumni records.
+RSpec.describe "GET /alumni sort and filter", type: :request do
+  let!(:jane) do
+    Alumnus.create!(
+      name: "Jane Doe",
+      email: "jane@example.com",
+      linkedin_url: "https://linkedin.com/in/janedoe",
+      company: "Google",
+      role: "Software Engineer",
+      years_involved: "2021, 2022"
+    )
+  end
+  let!(:john) do
+    Alumnus.create!(
+      name: "John Smith",
+      email: "john@example.com",
+      linkedin_url: "https://linkedin.com/in/johnsmith",
+      company: "Microsoft",
+      role: "Product Manager",
+      years_involved: "2020"
+    )
+  end
+  let!(:alex) do
+    Alumnus.create!(
+      name: "Alex Chen",
+      email: "alex@example.com",
+      linkedin_url: "https://linkedin.com/in/alexchen",
+      company: "Google",
+      role: "Data Scientist",
+      years_involved: "2022, 2023"
+    )
+  end
+
+  context "filtering by name (AC1, AC6)" do
+    it "only displays the alumni record matching the selected name" do
+      get alumni_path, params: { name: "Jane Doe" }
+
+      expect(table_body_text).to include("Jane Doe")
+      expect(table_body_text).not_to include("John Smith")
+      expect(table_body_text).not_to include("Alex Chen")
+    end
+  end
+
+  context "filtering by company (AC1, AC6)" do
+    it "only displays alumni records matching the selected company" do
+      get alumni_path, params: { company: "Google" }
+
+      expect(table_body_text).to include("Jane Doe")
+      expect(table_body_text).to include("Alex Chen")
+      expect(table_body_text).not_to include("John Smith")
+    end
+  end
+
+  context "filtering by role (AC1, AC6)" do
+    it "only displays alumni records matching the selected role" do
+      get alumni_path, params: { role: "Product Manager" }
+
+      expect(table_body_text).to include("John Smith")
+      expect(table_body_text).not_to include("Jane Doe")
+      expect(table_body_text).not_to include("Alex Chen")
+    end
+  end
+
+  context "a filter matches no alumni records (AC2)" do
+    it "displays a message stating no matching records were found" do
+      get alumni_path, params: { company: "NoSuchCompany" }
+
+      expect(response.body).to include("No alumni records matching the selected filters were found.")
+    end
+  end
+
+  context "clearing filters (AC3)" do
+    it "displays all alumni records again once no filter params are sent" do
+      get alumni_path
+
+      expect(table_body_text).to include("Jane Doe")
+      expect(table_body_text).to include("John Smith")
+      expect(table_body_text).to include("Alex Chen")
+    end
+  end
+
+  context "sorting alphabetically by name (AC4, AC5)" do
+    it "reorders records without dropping any of them" do
+      get alumni_path, params: { sort: "name" }
+
+      body = table_body_text
+      expect(body).to include("Alex Chen")
+      expect(body).to include("Jane Doe")
+      expect(body).to include("John Smith")
+      expect(body.index("Alex Chen")).to be < body.index("Jane Doe")
+      expect(body.index("Jane Doe")).to be < body.index("John Smith")
+    end
+  end
+
+  context "sorting alphabetically by company (AC4, AC5)" do
+    it "reorders records by company name" do
+      get alumni_path, params: { sort: "company" }
+
+      body = table_body_text
+      expect(body.index("Google")).to be < body.index("Microsoft")
+      expect(body).to include("Jane Doe")
+      expect(body).to include("John Smith")
+      expect(body).to include("Alex Chen")
+    end
+  end
+
+  context "no sort option is selected (AC8 alternative: chronological order)" do
+    it "displays records in the order they were added to the database" do
+      get alumni_path
+
+      body = table_body_text
+      expect(body.index("Jane Doe")).to be < body.index("John Smith")
+      expect(body.index("John Smith")).to be < body.index("Alex Chen")
+    end
+  end
+
+  context "sort/filter controls (AC7)" do
+    it "clearly labels the filter and sort controls" do
+      get alumni_path
+
+      expect(response.body).to include("Filter by name")
+      expect(response.body).to include("Filter by company")
+      expect(response.body).to include("Filter by role")
+      expect(response.body).to match(/>Name(\s|<)/)
+      expect(response.body).to match(/>Company(\s|<)/)
+      expect(response.body).to match(/>Role(\s|<)/)
+    end
+  end
+
+  context "an unsupported sort field is requested (AC8)" do
+    it "falls back to chronological order instead of erroring" do
+      get alumni_path, params: { sort: "email" }
+
+      expect(response).to have_http_status(:ok)
+      body = table_body_text
+      expect(body.index("Jane Doe")).to be < body.index("John Smith")
+      expect(body.index("John Smith")).to be < body.index("Alex Chen")
+    end
+  end
+
+  def table_body_text
+    Nokogiri::HTML::Document.parse(response.body).at_css("table.alumni-table tbody")&.text.to_s
+  end
+end
