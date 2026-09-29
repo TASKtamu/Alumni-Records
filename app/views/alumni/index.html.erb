@@ -4,8 +4,24 @@
 
 <h1>Alumni Records</h1>
 
+<%= form_with url: alumni_path, method: :get, class: "alumni-search" do |form| %>
+  <%= form.hidden_field :sort, value: @sort %>
+  <%= form.hidden_field :name, value: @name_filter %>
+  <%= form.hidden_field :company, value: @company_filter %>
+  <%= form.hidden_field :role, value: @role_filter %>
+
+  <%= form.label :q, "Search alumni records" %>
+  <%= form.search_field :q, value: @query,
+        placeholder: "Search by name, email, company, or role" %>
+  <%= form.submit "Search", name: nil %>
+  <% if @query.present? %>
+    <%= link_to "Clear search", alumni_path(sort: @sort, name: @name_filter, company: @company_filter, role: @role_filter) %>
+  <% end %>
+<% end %>
+
 <%= form_with url: alumni_path, method: :get, class: "alumni-filters" do |form| %>
   <%= form.hidden_field :sort, value: @sort %>
+  <%= form.hidden_field :q, value: @query %>
 
   <%= render "autocomplete_filter", form: form, field: :name, label: "Filter by name", value: @name_filter, options: @names %>
   <%= render "autocomplete_filter", form: form, field: :company, label: "Filter by company", value: @company_filter, options: @companies %>
@@ -13,12 +29,14 @@
 
   <%= form.submit "Filter" %>
   <% if any_alumni_filters_applied? %>
-    <%= link_to "Clear filters", alumni_path(sort: @sort) %>
+    <%= link_to "Clear filters", alumni_path(sort: @sort, q: @query) %>
   <% end %>
 <% end %>
 
 <% if @alumni.empty? %>
-  <% if any_alumni_filters_applied? %>
+  <% if @query.present? %>
+    <p>No alumni records matching "<%= @query %>" were found.</p>
+  <% elsif any_alumni_filters_applied? %>
     <p>No alumni records matching the selected filters were found.</p>
   <% else %>
     <p>There are currently no alumni records to view.</p>

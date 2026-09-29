@@ -4,18 +4,21 @@ class AlumniController < ApplicationController
   # GET /alumni or /alumni.json
   def index
     @sort = params[:sort] if Alumnus::SORTABLE_COLUMNS.include?(params[:sort])
+    @query = params[:q]
     @name_filter = params[:name].presence
     @company_filter = params[:company].presence
     @role_filter = params[:role].presence
 
-    @alumni = Alumnus.filter_by_name(@name_filter)
-                      .filter_by_company(@company_filter)
-                      .filter_by_role(@role_filter)
-                      .sorted_by(@sort)
+    searched = Alumnus.search(@query)
 
-    @names = Alumnus.distinct.pluck(:name).compact_blank.sort
-    @companies = Alumnus.distinct.pluck(:company).compact_blank.sort
-    @roles = Alumnus.distinct.pluck(:role).compact_blank.sort
+    @alumni = searched.filter_by_name(@name_filter)
+                       .filter_by_company(@company_filter)
+                       .filter_by_role(@role_filter)
+                       .sorted_by(@sort)
+
+    @names = searched.distinct.pluck(:name).compact_blank.sort
+    @companies = searched.distinct.pluck(:company).compact_blank.sort
+    @roles = searched.distinct.pluck(:role).compact_blank.sort
   end
 
   # GET /alumni/1 or /alumni/1.json
