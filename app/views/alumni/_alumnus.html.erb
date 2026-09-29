@@ -19,4 +19,9 @@
   </td>
   
   <td><%= alumnus.years_involved %></td>
+  <td>
+    <%= button_to "Delete", alumnus_path(alumnus), method: :delete,
+          aria: { label: "Delete #{alumnus.name}" },
+          data: { turbo_confirm: "Delete #{alumnus.name}? This action cannot be undone." } %>
+  </td>
 </tr>
