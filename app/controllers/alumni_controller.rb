@@ -1,5 +1,7 @@
 class AlumniController < ApplicationController
   before_action :set_alumnus, only: %i[ show edit update destroy ]
+  # T5-13: Only signed-in TASK executives may create, change, or remove records.
+  before_action :require_sign_in, only: %i[ new create edit update destroy ]
 
   # GET /alumni or /alumni.json
   def index

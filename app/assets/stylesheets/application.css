@@ -115,3 +115,28 @@ textarea::placeholder {
   font-size: 0.85rem;
   font-style: italic;
 }
+
+/* T5-13: sign-in control, top right */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 8px 0 16px;
+}
+
+.site-header .signed-in-as {
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.admin-button input[type="submit"],
+.admin-button {
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+.flash-alert {
+  color: #b00020;
+  font-weight: bold;
+}
