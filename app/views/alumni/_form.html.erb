@@ -1,6 +1,6 @@
-<%= form_with(model: alumnus) do |form| %>
+<%= form_with(model: alumnus, class: "alumni-form") do |form| %>
   <% if alumnus.errors.any? %>
-    <div style="color: red">
+    <div class="validation-errors" role="alert">
       <h2><%= pluralize(alumnus.errors.count, "error") %> prohibited this alumnus from being saved:</h2>
 
       <ul>
