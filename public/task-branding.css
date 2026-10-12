@@ -1,0 +1,125 @@
+@import url("https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;700&family=Montserrat:wght@400;600;700&display=swap");
+
+:root {
+  --task-green: #50C678;
+  --task-dark-green: #147B58;
+  --task-blue: #05347E;
+  --task-gray: #363D46;
+  --task-black: #000000;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: white;
+  color: var(--task-gray);
+  font-family: "Montserrat", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--task-blue);
+  font-family: "League Spartan", Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+a {
+  color: var(--task-blue);
+  text-underline-offset: 0.2em;
+}
+
+a:hover,
+a:focus-visible {
+  color: var(--task-dark-green);
+}
+
+input, button, select, textarea {
+  max-width: 100%;
+  font: inherit;
+}
+
+input:not([type="hidden"]), select, textarea {
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--task-gray);
+  border-radius: 4px;
+  background: white;
+  color: var(--task-black);
+}
+
+button,
+input[type="submit"] {
+  display: inline-block;
+  min-height: 44px;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--task-dark-green);
+  border-radius: 4px;
+  background: var(--task-dark-green);
+  color: white;
+  font-weight: 600;
+  line-height: 1.6;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover,
+button:focus-visible,
+input[type="submit"]:hover,
+input[type="submit"]:focus-visible {
+  border-color: var(--task-blue);
+  background: var(--task-blue);
+  color: white;
+}
+
+:focus-visible {
+  outline: 3px solid var(--task-blue);
+  outline-offset: 3px;
+}
+
+.site-header,
+.page-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 4px solid var(--task-green);
+  background: white;
+}
+
+.site-header > a {
+  display: block;
+  max-width: 100%;
+  margin-right: auto;
+}
+
+.site-logo {
+  display: block;
+  width: 240px;
+  max-width: 100%;
+  height: auto;
+}
+
+.signed-in-as {
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.page-container {
+  padding-bottom: 6rem;
+}
