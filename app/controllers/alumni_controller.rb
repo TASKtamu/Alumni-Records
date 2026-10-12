@@ -1,3 +1,5 @@
+require "csv"
+
 class AlumniController < ApplicationController
   before_action :set_alumnus, only: %i[ show edit update destroy ]
 
@@ -19,6 +21,14 @@ class AlumniController < ApplicationController
     @names = searched.distinct.pluck(:name).compact_blank.sort
     @companies = searched.distinct.pluck(:company).compact_blank.sort
     @roles = searched.distinct.pluck(:role).compact_blank.sort
+
+    respond_to do |format|
+      format.html
+      format.csv do
+        send_data generate_csv(@alumni),
+                  filename: "task-alumni-#{Date.current}.csv"
+      end
+    end
   end
 
   # GET /alumni/1 or /alumni/1.json
@@ -94,5 +104,29 @@ class AlumniController < ApplicationController
           :years_involved
         ]
       )
+    end
+
+    def generate_csv(alumni)
+      CSV.generate(headers: true) do |csv|
+        csv << [
+          "Name",
+          "Email",
+          "LinkedIn",
+          "Company",
+          "Role",
+          "Years Involved"
+        ]
+
+        alumni.each do |alumnus|
+          csv << [
+            alumnus.name,
+            alumnus.email,
+            alumnus.linkedin_url,
+            alumnus.company,
+            alumnus.role,
+            alumnus.years_involved
+          ]
+        end
+      end
     end
 end

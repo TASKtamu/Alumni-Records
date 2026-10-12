@@ -64,3 +64,13 @@
 <% end %>
 
 <%= link_to "New Alumnus", new_alumnus_path %>
+
+<%= link_to "Export CSV",
+    alumni_path(
+      format: :csv,
+      q: @query,
+      sort: @sort,
+      name: @name_filter,
+      company: @company_filter,
+      role: @role_filter
+    ) %>
