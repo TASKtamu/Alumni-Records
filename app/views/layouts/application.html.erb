@@ -38,5 +38,15 @@
     <% end %>
 
     <%= yield %>
+
+    <%# Help menu available throughout the application %>
+    <details class="help-menu">
+      <summary class="help-button">Help?</summary>
+
+      <nav class="help-menu-content" aria-label="Help options">
+        <%= link_to "Member Help", member_help_path %>
+        <%= link_to "Executive Help", executive_help_path %>
+      </nav>
+    </details>
   </body>
 </html>

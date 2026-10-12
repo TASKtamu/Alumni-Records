@@ -1,0 +1,168 @@
+<% content_for :title, "Executive Help | TASK" %>
+
+<div class="help-page">
+  <%= link_to "← Back to Alumni Records", alumni_path, class: "help-back-link" %>
+
+  <h1>Executive Help Guide</h1>
+
+  <p class="help-intro">
+    This guide explains how TASK executives can manage alumni records,
+    maintain the application, and get assistance when needed.
+  </p>
+
+  <nav class="help-page-nav" aria-label="Executive help sections">
+    <h2>On This Page</h2>
+    <ul>
+      <li><a href="#manage-alumni">Managing Alumni Records</a></li>
+      <li><a href="#deployment">Deploying Updates</a></li>
+      <li><a href="#recovery">Backup and Recovery</a></li>
+      <li><a href="#support">Support and Contact Information</a></li>
+    </ul>
+  </nav>
+
+  <section id="manage-alumni" class="help-section">
+    <h2>1. Managing Alumni Records</h2>
+
+    <h3>Adding an Alumni Record</h3>
+    <ol>
+      <li>Sign in using the Admin Login button and an authorized TAMU Google account.</li>
+      <li>Click "New Alumnus" on the Alumni Records page.</li>
+      <li>Enter the alumnus's information into the form.</li>
+      <li>Submit the form to save the record.</li>
+    </ol>
+
+    <h3>Updating an Alumni Record</h3>
+    <ol>
+      <li>Find the alumnus using the search or filter features.</li>
+      <li>Click "Edit" next to the appropriate record.</li>
+      <li>Update the necessary information.</li>
+      <li>Save the changes.</li>
+    </ol>
+
+    <h3>Deleting an Alumni Record</h3>
+    <ol>
+      <li>Find the alumni record you want to remove using the search or filter features.</li>
+      <li>Click "Delete" next to the record in the Actions column.</li>
+      <li>Review the confirmation message.</li>
+      <li>Click "OK" to permanently delete the record, or "Cancel" to keep it.</li>
+    </ol>
+
+    <p class="help-note">
+      <strong>Note:</strong> Adding, updating, and deleting records requires signing in.
+      Viewing and searching alumni records remain available without signing in.
+    </p>
+  </section>
+
+  <section id="deployment" class="help-section">
+    <h2>2. Deploying Updates</h2>
+
+    <p>
+      The TASK application is hosted on Heroku. Updates are deployed manually
+      by an administrator with access to the application's Heroku account.
+    </p>
+
+    <h3>Deploying a New Version</h3>
+    <ol>
+      <li>Make sure the updated code has been reviewed and merged into the appropriate GitHub branch.</li>
+      <li>Sign in to the Heroku dashboard.</li>
+      <li>Select the TASK application.</li>
+      <li>Open the Deploy tab.</li>
+      <li>Deploy the appropriate version using the configured deployment method.</li>
+      <li>Open the application and verify that the updated features work correctly.</li>
+    </ol>
+
+    <h3>Environment Variables</h3>
+    <p>
+      Environment variables are used to store configuration settings
+      without including sensitive information directly in the source code.
+    </p>
+
+    <ol>
+      <li>Sign in to the Heroku Dashboard and select the TASK application.</li>
+      <li>Open the "Settings" tab.</li>
+      <li>Find the "Config Vars" section and reveal the application's environment variables.</li>
+      <li>Add or update the necessary variables, then save the changes.</li>
+    </ol>
+
+    <p>
+      For example, the Google authentication feature uses
+      <code>GOOGLE_CLIENT_ID</code> and
+      <code>GOOGLE_CLIENT_SECRET</code>.
+      These values are configured separately for each Heroku application.
+    </p>
+
+    <p class="help-note">
+      <strong>Important:</strong> Never share authentication credentials
+      publicly or commit sensitive environment variables to GitHub.
+      Changing configuration values may cause the application to restart.
+    </p>
+  </section>
+
+  <section id="recovery" class="help-section">
+    <h2>3. Backup and Recovery</h2>
+
+    <h3>Backing Up Alumni Data</h3>
+    <p>
+      The TASK application stores alumni information in Heroku Postgres.
+      Administrators can create manual database backups through the
+      Heroku Dashboard.
+    </p>
+
+    <ol>
+      <li>Sign in to the Heroku Dashboard.</li>
+      <li>Select the appropriate TASK application.</li>
+      <li>Open the Heroku Postgres database add-on.</li>
+      <li>Select the "Durability" tab.</li>
+      <li>Under "Manual Backups & Data Exports", click "Create Manual Backup".</li>
+      <li>Confirm that the backup finishes successfully.</li>
+    </ol>
+
+    <h3>If Alumni Data Is Lost</h3>
+
+    <ol>
+      <li>Stop making additional changes to alumni records.</li>
+      <li>Notify the application administrator.</li>
+      <li>Check for a recent, usable Heroku Postgres backup.</li>
+      <li>Identify the backup containing the required alumni information.</li>
+      <li>Have the administrator restore the backup using Heroku PGBackups.</li>
+      <li>Verify that the recovered alumni records are accurate.</li>
+    </ol>
+
+    <p>
+    For detailed backup and restoration instructions, see the
+      <a href="https://devcenter.heroku.com/articles/heroku-postgres-backups"
+        target="_blank" rel="noopener noreferrer">
+        Heroku Postgres Backup Documentation
+      </a>.
+    </p>
+
+    <p class="help-note">
+      <strong>Important:</strong> Restoring a database backup can replace
+      existing data, including changes made after the backup was created.
+      Only an authorized administrator should perform a restoration.
+      Backups and recovery procedures should be verified before they are needed.
+    </p>
+  </section>
+
+  <section id="support" class="help-section">
+    <h2>4. Support and Contact Information</h2>
+
+    <p>
+      For assistance with alumni records or application maintenance,
+      TASK executives should contact the designated application
+      administrator.
+    </p>
+
+    <p>
+      The project's GitHub repository contains the application
+      source code and technical documentation.
+    </p>
+
+    <p class="help-note">
+      <strong>Handoff Requirement:</strong> The designated support
+      contact, repository access, and Heroku administrator
+      responsibilities must be confirmed with TASK before
+      the project is handed off.
+    </p>
+  </section>
+</div>
