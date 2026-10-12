@@ -23,6 +23,20 @@
   </head>
 
   <body>
+    <header class="site-header">
+      <% if signed_in? %>
+        <span class="signed-in-as">Signed in as <%= current_user.email %></span>
+        <%= button_to "Log out", logout_path, method: :delete, class: "admin-button" %>
+      <% else %>
+        <%= button_to "Admin Login", "/auth/google_oauth2", method: :post,
+              data: { turbo: false }, class: "admin-button" %>
+      <% end %>
+    </header>
+
+    <% if flash[:alert] %>
+      <p class="flash-alert"><%= flash[:alert] %></p>
+    <% end %>
+
     <%= yield %>
   </body>
 </html>

@@ -86,6 +86,9 @@ end
 #   3. If required information is missing/invalid, the record is not added and the user is informed.
 #   4. New records and their information are correctly stored in the database.
 RSpec.describe "POST /alumni", type: :request do
+  # T5-13: creating an alumnus now requires a signed-in TASK executive.
+  before { sign_in_as(email: "tasktamu@tamu.edu") }
+
   context "with valid required information" do
     it "creates a new alumni record" do
       expect {
@@ -337,6 +340,9 @@ RSpec.describe "PATCH /alumni/:id", type: :request do
       years_involved: "2021, 2022"
     )
   end
+
+  # T5-13: updating an alumnus now requires a signed-in TASK executive.
+  before { sign_in_as(email: "tasktamu@tamu.edu") }
 
   context "with valid information" do
     it "updates the alumni record and preserves unchanged fields" do
