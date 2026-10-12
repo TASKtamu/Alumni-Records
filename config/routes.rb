@@ -1,4 +1,9 @@
 Rails.application.routes.draw do
+  # Online help documentation
+  get "help", to: "help#index", as: :help
+  get "help/member", to: "help#member", as: :member_help
+  get "help/executive", to: "help#executive", as: :executive_help
+
   resources :alumni
 
   # T5-13: Google sign-in. The OmniAuth middleware intercepts
