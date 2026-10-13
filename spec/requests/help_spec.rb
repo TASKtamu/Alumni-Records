@@ -88,7 +88,7 @@ RSpec.describe "Member training page", type: :request do
   it "provides practice, empty-result recovery, and teach-back guidance" do
     get member_training_help_path
 
-    expect(response.body).to include("No account or sign-in is needed", "Clear filters")
+    expect(response.body).to include("No account or sign-in is needed", "Clear filters", "Filter by tag")
     expect(response.body).to include("Recovering from Empty Results", "teach another member")
   end
 
