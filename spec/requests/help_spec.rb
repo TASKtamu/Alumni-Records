@@ -31,5 +31,23 @@ RSpec.describe "Help pages", type: :request do
 
       expect(response).to have_http_status(:ok)
     end
+
+    it "documents the member directory workflows and teach-back process" do
+      get member_help_path
+
+      expect(response.body).to include("Viewing Alumni Records")
+      expect(response.body).to include("Searching and Filtering")
+      expect(response.body).to include("Sorting Alumni Records")
+      expect(response.body).to include("Training Walkthrough and Teach-Back")
+      expect(response.body).to include("without developer assistance")
+    end
+
+    it "links members to the alumni directory and executive guidance" do
+      get member_help_path
+      document = Nokogiri::HTML(response.body)
+
+      expect(document.at_css("#member-help a[href='#{alumni_path}']")).to be_present
+      expect(document.at_css("#member-help a[href='#{executive_help_path}']")).to be_present
+    end
   end
 end
