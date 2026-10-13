@@ -1,12 +1,129 @@
 <% content_for :title, "Member Help | TASK" %>
 
-<div class="help-page">
+<article id="member-help" class="help-page">
   <%= link_to "← Back to Alumni Records", alumni_path, class: "help-back-link" %>
 
   <h1>Member Help Guide</h1>
 
   <p class="help-intro">
-    Documentation for viewing, searching, sorting, and filtering
-    alumni records will be added here.
+    Use this guide to teach another TASK member how to find alumni information
+    without assistance from the development team. Demonstrate each workflow,
+    let the trainee repeat it, and finish with the teach-back checklist.
   </p>
-</div>
+
+  <p class="help-note">
+    <strong>Member access:</strong> Viewing, searching, filtering, and sorting
+    alumni records does not require signing in. Creating, editing, and deleting
+    records requires an authorized account and is covered in
+    <%= link_to "Executive Help", executive_help_path %>.
+  </p>
+
+  <nav class="help-page-nav" aria-label="Member help sections">
+    <h2>On This Page</h2>
+    <ul>
+      <li><a href="#getting-started">Getting Started</a></li>
+      <li><a href="#viewing-records">Viewing Alumni Records</a></li>
+      <li><a href="#searching-filtering">Searching and Filtering</a></li>
+      <li><a href="#sorting-records">Sorting Alumni Records</a></li>
+      <li><a href="#training-walkthrough">Training Walkthrough and Teach-Back</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+    </ul>
+  </nav>
+
+  <section id="getting-started" class="help-section">
+    <h2>1. Getting Started</h2>
+    <ol>
+      <li>Open the TASK application. The Alumni Records directory is the home page.</li>
+      <li>Open the "Help?" menu and choose "Member Help" to return to this guide.</li>
+      <li>Use "Back to Alumni Records" at the top of this page to return to the directory.</li>
+    </ol>
+  </section>
+
+  <section id="viewing-records" class="help-section">
+    <h2>2. Viewing Alumni Records</h2>
+    <p>
+      Each table row represents one alumnus. Read across the row to see the
+      alumnus's name, email address, LinkedIn link, company, role, and years
+      involved with TASK.
+    </p>
+    <p>
+      On a narrow screen, scroll the table horizontally to reach columns that
+      are outside the visible area.
+    </p>
+  </section>
+
+  <section id="searching-filtering" class="help-section">
+    <h2>3. Searching and Filtering</h2>
+
+    <h3>Search Across Several Fields</h3>
+    <ol>
+      <li>Enter all or part of a name, email address, company, or role in "Search alumni records".</li>
+      <li>Choose "Search" to show every record containing that text in any of those fields.</li>
+      <li>Choose "Clear search" to remove the search term and return to the remaining directory view.</li>
+    </ol>
+
+    <h3>Filter for Exact Values</h3>
+    <ol>
+      <li>Start typing in "Filter by name", "Filter by company", or "Filter by role".</li>
+      <li>Select an available suggestion so the value matches an existing record.</li>
+      <li>Choose "Filter". More than one filter can be applied at the same time.</li>
+      <li>Search and filters can be combined to narrow the results further.</li>
+      <li>Choose "Clear filters" to remove all selected filters.</li>
+    </ol>
+  </section>
+
+  <section id="sorting-records" class="help-section">
+    <h2>4. Sorting Alumni Records</h2>
+    <p>
+      Choose the "Name", "Company", or "Role" column heading to sort the
+      current results alphabetically by that column. The active search and
+      filters remain applied while the records are sorted.
+    </p>
+  </section>
+
+  <section id="training-walkthrough" class="help-section">
+    <h2>5. Training Walkthrough and Teach-Back</h2>
+    <p>
+      The trainer demonstrates the following workflow with existing alumni
+      records. The trainee then repeats it without prompting.
+    </p>
+    <ol>
+      <li>Open Alumni Records and identify the information shown in each column.</li>
+      <li>Search for part of an existing name, company, or role, then clear the search.</li>
+      <li>Apply one suggested filter and explain why only those records remain.</li>
+      <li>Add a second filter or a search term, then clear the filters and search.</li>
+      <li>Sort the complete directory by Name, Company, and Role.</li>
+      <li>Open Member Help again and locate each section using "On This Page".</li>
+    </ol>
+
+    <p>The trainee is ready to teach another TASK member when they can:</p>
+    <ul>
+      <li>Explain what information the alumni directory contains.</li>
+      <li>Demonstrate search, filters, combined criteria, clearing results, and sorting.</li>
+      <li>Recover from an empty result set without developer assistance.</li>
+      <li>Explain which activities require an authorized account.</li>
+      <li>Use this guide to repeat the same training session.</li>
+    </ul>
+  </section>
+
+  <section id="troubleshooting" class="help-section">
+    <h2>6. Troubleshooting</h2>
+    <ul>
+      <li>
+        <strong>No matching records:</strong> Clear the search and filters, then
+        apply one condition at a time to identify which condition removed the results.
+      </li>
+      <li>
+        <strong>No records in the directory:</strong> Contact an authorized TASK
+        executive or application administrator; members cannot add records.
+      </li>
+      <li>
+        <strong>Asked to sign in:</strong> Creating, editing, and deleting are
+        restricted activities. Return to Alumni Records for member-accessible features.
+      </li>
+      <li>
+        <strong>Columns are off screen:</strong> Scroll the alumni table horizontally.
+      </li>
+    </ul>
+  </section>
+</article>
