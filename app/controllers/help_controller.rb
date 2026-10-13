@@ -7,4 +7,7 @@ class HelpController < ApplicationController
 
   def executive
   end
+
+  def executive_training
+  end
 end
