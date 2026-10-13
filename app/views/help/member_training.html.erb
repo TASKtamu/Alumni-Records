@@ -1,0 +1,125 @@
+<% content_for :title, "Member Training | TASK" %>
+
+<article id="member-training" class="help-page">
+  <%= link_to "← Back to Alumni Records", alumni_path, class: "help-back-link" %>
+
+  <h1>Member Training</h1>
+
+  <p class="help-intro">
+    Use this walkthrough to train another TASK member to find alumni
+    information without developer assistance. Demonstrate each task, let the
+    trainee practice independently, then ask them to teach it back.
+  </p>
+
+  <p><%= link_to "Member Help", member_help_path %></p>
+
+  <nav class="help-page-nav" aria-label="Member training sections">
+    <h2>On This Page</h2>
+    <ul>
+      <li><a href="#preparation">Preparation</a></li>
+      <li><a href="#directory-practice">Alumni Directory Practice</a></li>
+      <li><a href="#recovery-practice">Recovering from Empty Results</a></li>
+      <li><a href="#independent-practice">Independent Practice and Teach-Back</a></li>
+    </ul>
+  </nav>
+
+  <section id="preparation" class="help-section">
+    <h2>1. Preparation</h2>
+    <p>
+      No account or sign-in is needed. Members can view, search, filter, and
+      sort alumni records without signing in, and nothing in this training
+      changes or deletes a record. Use the live directory or a test copy with
+      a few records in it.
+    </p>
+    <p>
+      Open Help? → Member Help for the reference guide. Use its "On This Page"
+      navigation to find the sections named below. Creating, editing, and
+      deleting records is for executives only and is not part of member
+      training.
+    </p>
+  </section>
+
+  <section id="directory-practice" class="help-section">
+    <h2>2. Alumni Directory Practice</h2>
+    <p>The trainer demonstrates each step and explains the expected result.</p>
+    <ol>
+      <li>
+        Open Alumni Records. Point out the Name, Email, LinkedIn, Company, Role,
+        and Years Involved columns, and read one row from left to right.
+      </li>
+      <li>
+        Type part of an existing name into "Search alumni records" and choose
+        "Search". Expect only records containing that text. Choose "Clear
+        search" to bring the other records back.
+      </li>
+      <li>
+        Start typing an existing company in "Filter by company", select a
+        suggestion, and choose "Filter". Expect only that company's records.
+        Explain that suggestions come from existing records.
+      </li>
+      <li>
+        Add a second filter, such as "Filter by role", and choose "Filter"
+        again. Expect fewer records. Choose "Clear filters" to remove them.
+      </li>
+      <li>
+        Combine a search term with a filter and note that both conditions
+        apply. Clear both before continuing.
+      </li>
+      <li>
+        Choose the "Name" column heading to sort alphabetically. Repeat with
+        "Company" and "Role". Choose the active heading again to return to the
+        original order.
+      </li>
+    </ol>
+  </section>
+
+  <section id="recovery-practice" class="help-section">
+    <h2>3. Recovering from Empty Results</h2>
+    <p>
+      Use <%= link_to "Troubleshooting", member_help_path(anchor: "troubleshooting") %>
+      in Member Help for the full list.
+    </p>
+    <ol>
+      <li>
+        Search for text that matches no record, such as "zzzz". Expect a message
+        that no alumni records matching the search were found.
+      </li>
+      <li>
+        Choose "Clear search" and confirm the directory is shown again.
+      </li>
+      <li>
+        Apply a filter and a search that do not match each other. Clear the
+        search and filters, then apply one condition at a time to find which
+        condition removed the results.
+      </li>
+      <li>
+        If the directory itself is empty, or a record needs to be added or
+        corrected, contact a TASK executive. Members cannot change records.
+      </li>
+    </ol>
+  </section>
+
+  <section id="independent-practice" class="help-section">
+    <h2>4. Independent Practice and Teach-Back</h2>
+    <p>
+      The trainee repeats the walkthrough with different search terms and
+      filters, checking each expected result without prompting. The trainer
+      observes and revisits missed steps before another independent attempt.
+    </p>
+    <p>The trainee can teach another member to:</p>
+    <ul>
+      <li>Explain what each column in the alumni directory shows.</li>
+      <li>Search, and clear the search.</li>
+      <li>Apply one or more filters, and clear them.</li>
+      <li>Combine a search with filters.</li>
+      <li>Sort by Name, Company, and Role.</li>
+      <li>Recover from an empty result set by clearing and narrowing step by step.</li>
+      <li>Say which activities need an executive and who to contact.</li>
+      <li>Repeat this session using this guide and Member Help.</li>
+    </ul>
+    <p>
+      After the session, record the actual date, participants, outcome, and
+      feedback. The guide alone does not establish successful training.
+    </p>
+  </section>
+</article>
