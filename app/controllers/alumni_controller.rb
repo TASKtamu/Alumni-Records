@@ -1,10 +1,26 @@
 class AlumniController < ApplicationController
   before_action :set_alumnus, only: %i[ show edit update destroy ]
+  # T5-13: Only signed-in TASK executives may create, change, or remove records.
+  before_action :require_sign_in, only: %i[ new create edit update destroy ]
 
   # GET /alumni or /alumni.json
   def index
+    @sort = params[:sort] if Alumnus::SORTABLE_COLUMNS.include?(params[:sort])
     @query = params[:q]
-    @alumni = Alumnus.search(@query)
+    @name_filter = params[:name].presence
+    @company_filter = params[:company].presence
+    @role_filter = params[:role].presence
+
+    searched = Alumnus.search(@query)
+
+    @alumni = searched.filter_by_name(@name_filter)
+                       .filter_by_company(@company_filter)
+                       .filter_by_role(@role_filter)
+                       .sorted_by(@sort)
+
+    @names = searched.distinct.pluck(:name).compact_blank.sort
+    @companies = searched.distinct.pluck(:company).compact_blank.sort
+    @roles = searched.distinct.pluck(:role).compact_blank.sort
   end
 
   # GET /alumni/1 or /alumni/1.json
@@ -39,7 +55,11 @@ class AlumniController < ApplicationController
   def update
     respond_to do |format|
       if @alumnus.update(alumnus_params)
-        format.html { redirect_to @alumnus, notice: "Alumnus was successfully updated.", status: :see_other }
+        format.html do
+          redirect_to alumni_path,
+                      notice: "Alumnus was successfully updated.",
+                      status: :see_other
+        end
         format.json { render :show, status: :ok, location: @alumnus }
       else
         format.html { render :edit, status: :unprocessable_content }
@@ -53,7 +73,7 @@ class AlumniController < ApplicationController
     @alumnus.destroy!
 
     respond_to do |format|
-      format.html { redirect_to alumni_path, notice: "Alumnus was successfully destroyed.", status: :see_other }
+      format.html { redirect_to alumni_path, notice: "Alumnus was successfully deleted.", status: :see_other }
       format.json { head :no_content }
     end
   end

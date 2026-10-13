@@ -1,4 +1,17 @@
 Rails.application.routes.draw do
+  # Online help documentation
+  get "help", to: "help#index", as: :help
+  get "help/member", to: "help#member", as: :member_help
+  get "help/executive", to: "help#executive", as: :executive_help
+
   resources :alumni
+
+  # T5-13: Google sign-in. The OmniAuth middleware intercepts
+  # POST /auth/google_oauth2 before it reaches the router, so only the
+  # callback, failure, and logout paths need routes here.
+  get    "auth/google_oauth2/callback", to: "sessions#create"
+  get    "auth/failure",                to: "sessions#failure"
+  delete "logout",                      to: "sessions#destroy", as: :logout
+
   root "alumni#index"
 end

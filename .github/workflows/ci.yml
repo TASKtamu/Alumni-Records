@@ -20,7 +20,7 @@ jobs:
           bundler-cache: true
 
       - name: Scan for common Rails security vulnerabilities using static analysis
-        run: bin/brakeman --no-pager
+        run: bundle exec brakeman --no-pager
 
   scan_js:
     runs-on: ubuntu-latest
@@ -86,7 +86,7 @@ jobs:
           RAILS_ENV: test
           DATABASE_USER: test_app
           DATABASE_PASSWORD: test_password
-        run: bin/rails db:prepare
+        run: bin/rails db:test:prepare
 
       - name: Run RSpec
         env:
