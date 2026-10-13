@@ -73,7 +73,7 @@ class AlumniController < ApplicationController
     @alumnus.destroy!
 
     respond_to do |format|
-      format.html { redirect_to alumni_path, notice: "Alumnus was successfully destroyed.", status: :see_other }
+      format.html { redirect_to alumni_path, notice: "Alumnus was successfully deleted.", status: :see_other }
       format.json { head :no_content }
     end
   end
