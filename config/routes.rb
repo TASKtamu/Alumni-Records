@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   get "help", to: "help#index", as: :help
   get "help/member", to: "help#member", as: :member_help
   get "help/executive", to: "help#executive", as: :executive_help
+  get "help/executive-training", to: "help#executive_training", as: :executive_training_help
 
   resources :alumni
 

@@ -1,0 +1,129 @@
+<% content_for :title, "Executive Training | TASK" %>
+
+<article id="executive-training" class="help-page">
+  <%= link_to "← Back to Alumni Records", alumni_path, class: "help-back-link" %>
+
+  <h1>Executive Training</h1>
+
+  <p class="help-intro">
+    Use this walkthrough to train another TASK executive to administer the
+    application without developer assistance. Demonstrate each task, let the
+    trainee practice independently, then ask them to teach it back.
+  </p>
+
+  <p><%= link_to "Executive Help", executive_help_path %></p>
+
+  <nav class="help-page-nav" aria-label="Executive training sections">
+    <h2>On This Page</h2>
+    <ul>
+      <li><a href="#preparation">Preparation</a></li>
+      <li><a href="#record-practice">Record-Management Practice</a></li>
+      <li><a href="#maintenance-practice">Maintenance Practice</a></li>
+      <li><a href="#independent-practice">Independent Practice and Teach-Back</a></li>
+    </ul>
+  </nav>
+
+  <section id="preparation" class="help-section">
+    <h2>1. Preparation</h2>
+    <p>
+      Use a local/test environment and fictional records only; never use real
+      alumni records for training. Have a TASK-approved TAMU Google account ready
+      for record management through "Admin Login". Heroku maintenance requires
+      separate access to the appropriate Heroku application; signing into this
+      app does not grant that access. Do not share credentials.
+    </p>
+    <p>
+      Open Help? → Executive Help for the administration reference. Use its
+      "On This Page" navigation to find the maintenance sections named below.
+      Confirm the designated application administrator with TASK before handing
+      over responsibilities.
+    </p>
+  </section>
+
+  <section id="record-practice" class="help-section">
+    <h2>2. Record-Management Practice</h2>
+    <p>The trainer demonstrates each step and explains the expected result.</p>
+    <ol>
+      <li>
+        Choose "Admin Login" and sign in. Check that "Signed in as" shows your
+        account and "Log out" is available.
+      </li>
+      <li>
+        Choose "New Alumnus". Prepare Name "TASK Training Practice", Email
+        "training@example.com", LinkedIn "https://example.com/training", and
+        Years Involved "2025". These four fields are required; Company and Role
+        are optional.
+      </li>
+      <li>
+        Leave Name blank and submit. Expect a missing-field error and no saved
+        record. Restore the practice name and submit again. Expect a success
+        message and the record in Alumni Records.
+      </li>
+      <li>
+        Find it using "Search alumni records" and "Search". Choose "Edit", change
+        Company to "Practice Company", and save. Refresh and find it again:
+        Company should retain the change and every other field should be unchanged.
+      </li>
+      <li>
+        In Alumni Records, verify the practice record's fictional details and
+        choose "Delete" in its Actions column. Check the name in the confirmation
+        dialog; "Cancel" keeps the record and "OK" deletes it. Choose "OK" for the
+        practice record, then search again; it should be absent.
+      </li>
+      <li>
+        Choose "Log out". Expect "Admin Login" to return. Creating, editing, and
+        removing records requires signing in again.
+      </li>
+    </ol>
+  </section>
+
+  <section id="maintenance-practice" class="help-section">
+    <h2>3. Maintenance Practice</h2>
+    <p>Use Help? → Executive Help for the detailed procedures.</p>
+    <ol>
+      <li>
+        Open <%= link_to "Deploying Updates", executive_help_path(anchor: "deployment") %>.
+        The trainer shows the appropriate Heroku application's "Deploy" tab and
+        "Settings" → "Config Vars", without deploying or changing settings.
+        The trainee explains how to check an update: open the application and
+        verify the updated features.
+      </li>
+      <li>
+        Open <%= link_to "Backup and Recovery", executive_help_path(anchor: "recovery") %>.
+        The trainee locates where backups are managed and explains the lost-data
+        response. Restoring can replace existing data and requires an authorized
+        administrator; do not restore during training.
+      </li>
+      <li>
+        Open <%= link_to "Support and Contact Information", executive_help_path(anchor: "support") %>.
+        The trainee explains whom to contact for lost data or an unavailable
+        application: the designated application administrator. For lost data,
+        stop record changes and follow the recovery instructions.
+      </li>
+    </ol>
+  </section>
+
+  <section id="independent-practice" class="help-section">
+    <h2>4. Independent Practice and Teach-Back</h2>
+    <p>
+      The trainee repeats the walkthrough with a new fictional record, checking
+      each expected result without prompting. The trainer observes and revisits
+      missed steps before another independent attempt. Remove the practice record
+      and log out when finished.
+    </p>
+    <p>The trainee can teach another executive to:</p>
+    <ul>
+      <li>Sign in and log out.</li>
+      <li>Create a fictional record and correct a missing-field error.</li>
+      <li>Find, update, refresh, and verify the record.</li>
+      <li>Delete only the practice record and explain the confirmation dialog.</li>
+      <li>Locate deployment/configuration and backup/recovery instructions.</li>
+      <li>Explain recovery and the designated-administrator support path.</li>
+      <li>Repeat this session without developer assistance.</li>
+    </ul>
+    <p>
+      After the session, record the actual date, participants, outcome, and
+      feedback. The guide alone does not establish successful training.
+    </p>
+  </section>
+</article>
