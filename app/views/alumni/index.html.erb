@@ -1,5 +1,3 @@
-<p style="color: green"><%= notice %></p>
-
 <% content_for :title, "Alumni Records" %>
 
 <h1>Alumni Records</h1>
@@ -42,25 +40,27 @@
     <p>There are currently no alumni records to view.</p>
   <% end %>
 <% else %>
-  <table class="alumni-table">
-    <thead>
-      <tr>
-        <th><%= sortable_alumni_header("Name", "name") %></th>
-        <th>Email</th>
-        <th>LinkedIn</th>
-        <th><%= sortable_alumni_header("Company", "company") %></th>
-        <th><%= sortable_alumni_header("Role", "role") %></th>
-        <th>Years Involved</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Alumni records">
+    <table class="alumni-table">
+      <thead>
+        <tr>
+          <th><%= sortable_alumni_header("Name", "name") %></th>
+          <th>Email</th>
+          <th>LinkedIn</th>
+          <th><%= sortable_alumni_header("Company", "company") %></th>
+          <th><%= sortable_alumni_header("Role", "role") %></th>
+          <th>Years Involved</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
 
-    <tbody>
-      <% @alumni.each do |alumnus| %>
-        <%= render alumnus %>
-      <% end %>
-    </tbody>
-  </table>
+      <tbody>
+        <% @alumni.each do |alumnus| %>
+          <%= render alumnus %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 <% end %>
 
 <%= link_to "New Alumnus", new_alumnus_path %>
