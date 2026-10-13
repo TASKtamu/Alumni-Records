@@ -33,3 +33,28 @@ RSpec.describe "Help pages", type: :request do
     end
   end
 end
+
+# T5-18: TASK Executive Training Documentation.
+RSpec.describe "Executive training page", type: :request do
+  it "allows users to access executive training without signing in" do
+    get executive_training_help_path
+
+    expect(response).to have_http_status(:ok)
+  end
+
+  it "provides safe practice, error recovery, maintenance, and teach-back guidance" do
+    get executive_training_help_path
+
+    expect(response.body).to include("fictional records only", "missing-field error")
+    expect(response.body).to include("Backup and Recovery", "teach another executive")
+  end
+
+  it "includes navigation to training, Executive Help, and Alumni Records" do
+    get executive_training_help_path
+    document = Nokogiri::HTML(response.body)
+
+    expect(document.at_css(".help-menu a[href='#{executive_training_help_path}']")).to be_present
+    expect(document.at_css("#executive-training a[href='#{executive_help_path}']")).to be_present
+    expect(document.at_css("#executive-training a[href='#{alumni_path}']")).to be_present
+  end
+end
