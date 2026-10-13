@@ -1,0 +1,116 @@
+<% content_for :title, "Manage Tags" %>
+<% content_for :head do %>
+  <meta name="turbo-refresh-method" content="morph">
+  <meta name="turbo-refresh-scroll" content="preserve">
+<% end %>
+
+<h1>Manage Tags</h1>
+
+<p>
+  Tags group alumni by career archetype, such as Finance or Accounting
+  Analyst. Select a tag, then click an alumnus to add or remove it.
+</p>
+
+<% if @tags.empty? %>
+  <p>There are currently no tags.</p>
+<% else %>
+  <nav class="tag-selector" aria-label="Tags">
+    <% @tags.each do |tag| %>
+      <%= link_to tags_path(tag_id: tag.id, q: @query.presence),
+            class: [ "tag-chip", "tag-select", ("selected" if tag == @selected_tag) ],
+            aria: { current: (tag == @selected_tag ? "true" : nil) } do %>
+        <%= tag.name %> <span class="tag-count"><%= tag.taggings.size %></span>
+      <% end %>
+    <% end %>
+  </nav>
+<% end %>
+
+<% if signed_in? %>
+  <%= form_with model: @tag, class: "alumni-filters tag-create" do |form| %>
+    <%= form.label :name, "Create a tag" %>
+    <%= form.text_field :name, placeholder: "ex: Finance, Accounting Analyst" %>
+    <%= form.submit "Add tag" %>
+  <% end %>
+<% end %>
+
+<% if @selected_tag %>
+  <section class="tag-panel" aria-label="Selected tag">
+    <h2>Tag: <%= @selected_tag.name %></h2>
+    <% if signed_in? %>
+      <p>Click an alumnus below to add or remove this tag.</p>
+      <%= link_to "Rename", edit_tag_path(@selected_tag) %>
+      <%= button_to "Delete tag", tag_path(@selected_tag), method: :delete,
+            aria: { label: "Delete #{@selected_tag.name}" },
+            data: { turbo_confirm: "Delete the tag #{@selected_tag.name}? It will be removed from all alumni." } %>
+    <% else %>
+      <p>Sign in as an executive to add or remove this tag.</p>
+    <% end %>
+  </section>
+<% elsif @tags.any? %>
+  <p class="tag-hint">Select a tag above to start assigning it.</p>
+<% end %>
+
+<%= form_with url: tags_path, method: :get, class: "alumni-search" do |form| %>
+  <%= form.hidden_field :tag_id, value: @selected_tag&.id %>
+  <%= form.label :q, "Search alumni" %>
+  <%= form.search_field :q, value: @query, placeholder: "Search by name, email, company, or role" %>
+  <%= form.submit "Search", name: nil %>
+  <% if @query.present? %>
+    <%= link_to "Clear search", tags_path(tag_id: @selected_tag&.id) %>
+  <% end %>
+<% end %>
+
+<% if @alumni.empty? %>
+  <p>No alumni records were found.</p>
+<% else %>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Alumni records">
+    <table class="alumni-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Company</th>
+          <th>Role</th>
+          <th>Tags</th>
+          <% if @selected_tag %>
+            <th><%= @selected_tag.name %></th>
+          <% end %>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% @alumni.each do |alumnus| %>
+          <% tagging = @taggings_by_alumnus_id[alumnus.id] %>
+          <tr id="<%= dom_id alumnus %>" class="<%= "tagged" if tagging %>">
+            <td>
+              <% if @selected_tag && signed_in? %>
+                <% if tagging %>
+                  <%= button_to alumnus.name, tag_tagging_path(@selected_tag, tagging), method: :delete,
+                        class: "member-toggle",
+                        aria: { label: "Remove #{@selected_tag.name} from #{alumnus.name}" } %>
+                <% else %>
+                  <%= button_to alumnus.name, tag_taggings_path(@selected_tag),
+                        params: { alumnus_id: alumnus.id }, class: "member-toggle",
+                        aria: { label: "Add #{@selected_tag.name} to #{alumnus.name}" } %>
+                <% end %>
+              <% else %>
+                <%= alumnus.name %>
+              <% end %>
+            </td>
+            <td><%= alumnus.company.presence || "N/A" %></td>
+            <td><%= alumnus.role.presence || "N/A" %></td>
+            <td>
+              <% alumnus.tags.each do |tag| %>
+                <span class="tag-chip"><%= tag.name %></span>
+              <% end %>
+            </td>
+            <% if @selected_tag %>
+              <td><%= tagging ? "✓ Tagged" : "" %></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+
+<%= link_to "Back to Alumni Records", alumni_path %>

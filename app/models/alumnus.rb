@@ -1,4 +1,13 @@
 class Alumnus < ApplicationRecord
+  # T5-13: Custom tags (career archetypes) executives attach to alumni.
+  has_many :taggings, dependent: :destroy
+  has_many :tags, -> { alphabetical }, through: :taggings
+
+  # T5-13: Tag names typed on the form (a list or a comma-separated string).
+  # Each is attached after the record saves, creating the tag if it is new.
+  attr_accessor :new_tag_names
+  after_save :attach_new_tags
+
   validates :name, presence: true
   validates :email, presence: true
   validates :linkedin_url, presence: true
@@ -31,6 +40,13 @@ class Alumnus < ApplicationRecord
     end
   }
 
+  # T5-13: Alumni carrying the given tag. A blank id leaves the list as is.
+  scope :filter_by_tag, ->(tag_id) {
+    next all if tag_id.blank?
+
+    where(id: Tagging.where(tag_id: tag_id).select(:alumnus_id))
+  }
+
   scope :filter_by_name, ->(name) {
     name.present? ? where(name: name) : all
   }
@@ -42,4 +58,16 @@ class Alumnus < ApplicationRecord
   scope :filter_by_role, ->(role) {
     role.present? ? where(role: role) : all
   }
+
+  private
+
+  def attach_new_tags
+    names = Array(new_tag_names).flat_map { |value| value.to_s.split(",") }
+
+    names.map(&:squish).compact_blank.uniq(&:downcase).each do |name|
+      tag = Tag.find_or_create_named(name)
+      tags << tag if tag.persisted? && !tags.include?(tag)
+    end
+    self.new_tag_names = nil
+  end
 end

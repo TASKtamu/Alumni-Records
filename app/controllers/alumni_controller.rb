@@ -2,6 +2,7 @@ class AlumniController < ApplicationController
   before_action :set_alumnus, only: %i[ show edit update destroy ]
   # T5-13: Only signed-in TASK executives may create, change, or remove records.
   before_action :require_sign_in, only: %i[ new create edit update destroy ]
+  before_action :load_tags, only: %i[ index new create edit update ]
 
   # GET /alumni or /alumni.json
   def index
@@ -10,13 +11,16 @@ class AlumniController < ApplicationController
     @name_filter = params[:name].presence
     @company_filter = params[:company].presence
     @role_filter = params[:role].presence
+    @tag_filter = params[:tag_id].presence
 
     searched = Alumnus.search(@query)
 
     @alumni = searched.filter_by_name(@name_filter)
                        .filter_by_company(@company_filter)
                        .filter_by_role(@role_filter)
+                       .filter_by_tag(@tag_filter)
                        .sorted_by(@sort)
+                       .includes(:tags)
 
     @names = searched.distinct.pluck(:name).compact_blank.sort
     @companies = searched.distinct.pluck(:company).compact_blank.sort
@@ -84,6 +88,11 @@ class AlumniController < ApplicationController
       @alumnus = Alumnus.find(params.expect(:id))
     end
 
+    # T5-13: Tags available to filter by or assign, alphabetically.
+    def load_tags
+      @tags = Tag.alphabetical
+    end
+
     # Only allow a list of trusted parameters through.
     def alumnus_params
       params.expect(
@@ -93,7 +102,8 @@ class AlumniController < ApplicationController
           :linkedin_url,
           :company,
           :role,
-          :years_involved
+          :years_involved,
+          { tag_ids: [], new_tag_names: [] }
         ]
       )
     end

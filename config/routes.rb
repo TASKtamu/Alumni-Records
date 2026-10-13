@@ -6,6 +6,9 @@ Rails.application.routes.draw do
   get "help/executive-training", to: "help#executive_training", as: :executive_training_help
 
   resources :alumni
+  resources :tags, except: :show do
+    resources :taggings, only: %i[ create destroy ]
+  end
 
   # T5-13: Google sign-in. The OmniAuth middleware intercepts
   # POST /auth/google_oauth2 before it reaches the router, so only the
