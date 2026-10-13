@@ -14,6 +14,6 @@ module AlumniHelper
   end
 
   def any_alumni_filters_applied?
-    @name_filter.present? || @company_filter.present? || @role_filter.present?
+    @name_filter.present? || @company_filter.present? || @role_filter.present? || @tag_filter.present?
   end
 end

@@ -17,7 +17,17 @@
       <span class="not-available">N/A</span>
     <% end %>
   </td>
-  
+
+  <td>
+    <% if alumnus.tags.any? %>
+      <% alumnus.tags.each do |tag| %>
+        <span class="tag-chip"><%= tag.name %></span>
+      <% end %>
+    <% else %>
+      <span class="not-available">None</span>
+    <% end %>
+  </td>
+
   <td><%= alumnus.years_involved %></td>
   <td>
     <%= link_to "Edit", edit_alumnus_path(alumnus) %>

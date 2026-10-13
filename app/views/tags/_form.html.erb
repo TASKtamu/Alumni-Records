@@ -1,0 +1,24 @@
+<%= form_with(model: tag, class: "alumni-form") do |form| %>
+  <% if tag.errors.any? %>
+    <div class="validation-errors" role="alert">
+      <h2><%= pluralize(tag.errors.count, "error") %> prohibited this tag from being saved:</h2>
+
+      <ul>
+        <% tag.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :name, style: "display: block" do %>
+      Name <span class="required">*</span>
+    <% end %>
+    <%= form.text_field :name, placeholder: "ex: Finance" %>
+  </div>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>
