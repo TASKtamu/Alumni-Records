@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   get "help/member", to: "help#member", as: :member_help
   get "help/executive", to: "help#executive", as: :executive_help
   get "help/executive-training", to: "help#executive_training", as: :executive_training_help
+  get "help/member-training", to: "help#member_training", as: :member_training_help
 
   resources :alumni
   resources :tags, except: :show do

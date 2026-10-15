@@ -76,3 +76,36 @@ RSpec.describe "Executive training page", type: :request do
     expect(document.at_css("#executive-training a[href='#{alumni_path}']")).to be_present
   end
 end
+
+# T5-17: TASK Member Training Documentation.
+RSpec.describe "Member training page", type: :request do
+  it "allows members to access member training without signing in" do
+    get member_training_help_path
+
+    expect(response).to have_http_status(:ok)
+  end
+
+  it "provides practice, empty-result recovery, and teach-back guidance" do
+    get member_training_help_path
+
+    expect(response.body).to include("No account or sign-in is needed", "Clear filters", "Filter by tag")
+    expect(response.body).to include("Recovering from Empty Results", "teach another member")
+  end
+
+  it "keeps record management out of member training" do
+    get member_training_help_path
+
+    article = Nokogiri::HTML(response.body).at_css("#member-training").text
+    expect(article).to include("Members cannot change records")
+    expect(article).not_to include("Admin Login")
+  end
+
+  it "includes navigation to training, Member Help, and Alumni Records" do
+    get member_training_help_path
+    document = Nokogiri::HTML(response.body)
+
+    expect(document.at_css(".help-menu a[href='#{member_training_help_path}']")).to be_present
+    expect(document.at_css("#member-training a[href='#{member_help_path}']")).to be_present
+    expect(document.at_css("#member-training a[href='#{alumni_path}']")).to be_present
+  end
+end
