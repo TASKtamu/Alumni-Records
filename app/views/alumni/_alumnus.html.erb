@@ -1,7 +1,16 @@
 <tr id="<%= dom_id alumnus %>">
   <td><%= alumnus.name %></td>
   <td><%= alumnus.email %></td>
-  <td><%= alumnus.linkedin_url %></td>
+  <td>
+    <% if alumnus.linkedin_url.blank? %>
+      <span class="not-available">N/A</span>
+    <% elsif (destination = linkedin_profile_url(alumnus.linkedin_url)) %>
+      <%= link_to alumnus.linkedin_url, destination, target: "_blank", rel: "noopener noreferrer",
+            aria: { label: "#{alumnus.name}'s LinkedIn profile (opens in a new tab)" } %>
+    <% else %>
+      <%= alumnus.linkedin_url %>
+    <% end %>
+  </td>
   <td>
     <% if alumnus.company.present? %>
       <%= alumnus.company %>
