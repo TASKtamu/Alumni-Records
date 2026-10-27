@@ -59,7 +59,8 @@
           <th><%= sortable_alumni_header("Role", "role") %></th>
           <th>Tags</th>
           <th>Years Involved</th>
-          <th>Actions</th>
+          <%= render "alumni/custom_column_headers" %>
+          <th class="alumni-actions">Actions</th>
         </tr>
       </thead>
 
@@ -75,4 +76,5 @@
 <%= link_to "New Alumnus", new_alumnus_path %>
 <% if signed_in? %>
   | <%= link_to "Manage Tags", tags_path %>
+  | <%= link_to "Manage Fields", field_definitions_path %>
 <% end %>

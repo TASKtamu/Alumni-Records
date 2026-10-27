@@ -1,0 +1,49 @@
+<%= form_with(model: field_definition, class: "alumni-form") do |form| %>
+  <% if field_definition.errors.any? %>
+    <div class="validation-errors" role="alert">
+      <h2><%= pluralize(field_definition.errors.count, "error") %> prohibited this field from being saved:</h2>
+
+      <ul>
+        <% field_definition.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <p class="required-note">
+    <span class="required">*</span> Required field
+  </p>
+
+  <div>
+    <%= form.label :label, style: "display: block" do %>
+      Field name <span class="required">*</span>
+    <% end %>
+    <%= form.text_field :label, placeholder: "ex: Phone Number" %>
+  </div>
+
+  <div>
+    <%= form.label :field_type, "Type", style: "display: block" %>
+    <%= form.select :field_type,
+          FieldDefinition::FIELD_TYPES.map { |type| [ type.capitalize, type ] } %>
+  </div>
+
+  <div>
+    <%= form.label :visibility, "Visible to", style: "display: block" %>
+    <%= form.select :visibility, [
+          [ "Everyone", "member" ],
+          [ "Executives only", "executive_only" ]
+        ] %>
+  </div>
+
+  <% if field_definition.persisted? %>
+    <p class="not-available">
+      Stored under the name <code><%= field_definition.key %></code>, which cannot be
+      changed because every value already saved is filed under it.
+    </p>
+  <% end %>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>

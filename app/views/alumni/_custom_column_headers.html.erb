@@ -1,0 +1,10 @@
+<%# T5-26: One column heading per user-defined field. Shared by the alumni
+    table and a single record so both stay in step as fields are added. %>
+<% @field_definitions.each do |field| %>
+  <th scope="col">
+    <%= field.label %>
+    <% if field.executive_only? %>
+      <span class="not-available">Executives only</span>
+    <% end %>
+  </th>
+<% end %>

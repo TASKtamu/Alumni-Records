@@ -29,7 +29,19 @@
   </td>
 
   <td><%= alumnus.years_involved %></td>
-  <td>
+
+  <%# T5-26: Values for user-defined fields, in the same order as the headings. %>
+  <% @field_definitions.each do |field| %>
+    <td>
+      <% if alumnus.custom_value(field.key).present? %>
+        <%= alumnus.custom_value(field.key) %>
+      <% else %>
+        <span class="not-available">N/A</span>
+      <% end %>
+    </td>
+  <% end %>
+
+  <td class="alumni-actions">
     <%= link_to "Edit", edit_alumnus_path(alumnus) %>
     <%= button_to "Delete", alumnus_path(alumnus), method: :delete,
           aria: { label: "Delete #{alumnus.name}" },
