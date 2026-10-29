@@ -57,6 +57,9 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+
+  # Loads .env so GOOGLE_CLIENT_ID/SECRET are set without exporting them by hand.
+  gem "dotenv-rails"
 end
 
 group :development do
