@@ -182,12 +182,47 @@ class AlumniController < ApplicationController
       }
 
       package = Axlsx::Package.new
+      styles = package.workbook.styles
+
+      # TASK branding for exported spreadsheets.
+      header_style = styles.add_style(
+        bg_color: "05347E",
+        fg_color: "FFFFFF",
+        font_name: "League Spartan",
+        b: true,
+        sz: 12,
+        alignment: { vertical: :center }
+      )
+
+      regular_style = styles.add_style(
+        bg_color: "FFFFFF",
+        fg_color: "363D46",
+        font_name: "Montserrat",
+        sz: 11,
+        border: {
+          style: :thin,
+          color: "D0D0D0"
+        }
+      )
+
+      alternate_style = styles.add_style(
+        bg_color: "EAF7EF",
+        fg_color: "363D46",
+        font_name: "Montserrat",
+        sz: 11,
+        border: {
+          style: :thin,
+          color: "D0D0D0"
+        }
+      )
 
       package.workbook.add_worksheet(name: "Alumni Records") do |sheet|
-        sheet.add_row columns.map { |column| headers[column] || fields[column].label }
+        sheet.add_row columns.map { |column| headers[column] || fields[column].label },
+              style: header_style,
+              height: 30
 
-        alumni.each do |alumnus|
-          sheet.add_row columns.map { |column|
+        alumni.each_with_index do |alumnus, index|
+          values = columns.map do |column|
             if column == "tags"
               alumnus.tags.map(&:name).join(", ")
             elsif fields.key?(column)
@@ -195,7 +230,36 @@ class AlumniController < ApplicationController
             else
               alumnus.public_send(column)
             end
-          }, types: :string
+          end
+
+          row_style = index.even? ? regular_style : alternate_style
+
+          sheet.add_row values,
+                        types: :string,
+                        style: row_style,
+                        height: 24,
+                        escape_formulas: true
+        end
+
+        # Size each column based on its longest value.
+        widths = columns.each_index.map do |index|
+          longest = sheet.rows.map do |row|
+            row.cells[index]&.value.to_s.length
+          end.max || 0
+
+          header_length = sheet.rows.first.cells[index].value.to_s.length
+
+          [ longest * 0.9 + 1, header_length + 2 ].max
+        end
+
+        sheet.column_widths(*widths)
+
+        # Keep the header visible when scrolling.
+        sheet.sheet_view.pane do |pane|
+          pane.state = :frozen
+          pane.y_split = 1
+          pane.top_left_cell = "A2"
+          pane.active_pane = :bottom_left
         end
       end
 
