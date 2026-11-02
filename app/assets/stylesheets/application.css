@@ -8,9 +8,13 @@
  *
  * Consider organizing styles into separate files for maintainability.
  */
+/* T5-26: Sized to its content rather than to a fixed minimum, because the
+   number of columns is no longer known in advance. A user-defined field adds
+   width to the table and scrolls inside .table-scroll, instead of taking
+   space away from the columns already there. */
 .alumni-table {
-  width: 100%;
-  min-width: 58rem;
+  width: max-content;
+  min-width: 100%;
   border-collapse: collapse;
   overflow-wrap: normal;
 }
@@ -34,6 +38,37 @@
 
 .alumni-table td {
   border-bottom: 1px solid #ddd;
+}
+
+/* T5-26: Edit and Delete stay pinned to the right edge while the table scrolls
+   sideways, so the controls stay reachable however many fields are added.
+   The borders are drawn with inset shadows because a cell using
+   position: sticky loses its own border under border-collapse: collapse. */
+.alumni-table .alumni-actions {
+  position: sticky;
+  right: 0;
+  background: white;
+  white-space: nowrap;
+}
+
+.alumni-table td.alumni-actions {
+  box-shadow: -6px 0 6px -6px rgba(0, 0, 0, 0.35), inset 0 -1px 0 #ddd;
+}
+
+.alumni-table th.alumni-actions {
+  box-shadow: -6px 0 6px -6px rgba(0, 0, 0, 0.35),
+              inset 0 -2px 0 var(--task-dark-green);
+}
+
+/* Keeps Edit beside Delete: button_to renders a block-level form. */
+.alumni-table .alumni-actions form {
+  display: inline-block;
+  margin: 0;
+}
+
+/* T5-13: a tagged row is tinted, so the pinned cell matches it. */
+.alumni-table tr.tagged td.alumni-actions {
+  background: #e8f5ee;
 }
 /* T5-5: keep the search control visually separate from the records table */
 .alumni-search,

@@ -13,6 +13,27 @@ class Alumnus < ApplicationRecord
   validates :linkedin_url, presence: true
   validates :years_involved, presence: true
 
+  # T5-26: Values for user-defined fields, held in one jsonb column keyed by
+  # FieldDefinition#key, so adding a field never changes the table.
+  #
+  # Writes only the keys supplied, and only keys that match a field that
+  # actually exists. Merging rather than replacing is what lets a spreadsheet
+  # import that knows about three fields leave a fourth one alone, and dropping
+  # unknown keys means an unmapped column cannot smuggle data in. A value
+  # submitted blank clears the field rather than storing an empty string.
+  def assign_custom_data(values)
+    submitted = values.to_h.stringify_keys.slice(*FieldDefinition.defined_keys)
+
+    self.custom_data = custom_data
+                         .merge(submitted)
+                         .reject { |_key, value| value.to_s.strip.empty? }
+  end
+
+  # The stored value for one field, or nil when it was never filled in.
+  def custom_value(key)
+    custom_data[key.to_s]
+  end
+
   # T5-5: Case-insensitive search across the fields a TASK member would use to
   # recognize an alumnus. A blank query returns every record so the directory
   # is shown unfiltered.

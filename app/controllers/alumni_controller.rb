@@ -3,6 +3,8 @@ class AlumniController < ApplicationController
   # T5-13: Only signed-in TASK executives may create, change, or remove records.
   before_action :require_sign_in, only: %i[ new create edit update destroy ]
   before_action :load_tags, only: %i[ index new create edit update ]
+  # T5-26: User-defined fields shown on the form and the record page.
+  before_action :load_field_definitions, only: %i[ index show new create edit update ]
 
   # GET /alumni or /alumni.json
   def index
@@ -42,7 +44,8 @@ class AlumniController < ApplicationController
 
   # POST /alumni or /alumni.json
   def create
-    @alumnus = Alumnus.new(alumnus_params)
+    @alumnus = Alumnus.new(record_params)
+    @alumnus.assign_custom_data(custom_data_params)
 
     respond_to do |format|
       if @alumnus.save
@@ -57,8 +60,11 @@ class AlumniController < ApplicationController
 
   # PATCH/PUT /alumni/1 or /alumni/1.json
   def update
+    # T5-26: Assigned before the save so the merged values go out with it.
+    @alumnus.assign_custom_data(custom_data_params)
+
     respond_to do |format|
-      if @alumnus.update(alumnus_params)
+      if @alumnus.update(record_params)
         format.html do
           redirect_to alumni_path,
                       notice: "Alumnus was successfully updated.",
@@ -93,6 +99,12 @@ class AlumniController < ApplicationController
       @tags = Tag.alphabetical
     end
 
+    # T5-26: Executives see every user-defined field; members see only the ones
+    # marked visible to them.
+    def load_field_definitions
+      @field_definitions = FieldDefinition.visible_to(signed_in?)
+    end
+
     # Only allow a list of trusted parameters through.
     def alumnus_params
       params.expect(
@@ -103,8 +115,21 @@ class AlumniController < ApplicationController
           :company,
           :role,
           :years_involved,
-          { tag_ids: [], new_tag_names: [] }
+          { tag_ids: [], new_tag_names: [], custom_data: {} }
         ]
       )
+    end
+
+    # T5-26: The built-in attributes, assigned the usual way.
+    def record_params
+      alumnus_params.except(:custom_data)
+    end
+
+    # T5-26: Values for user-defined fields arrive as alumnus[custom_data][key].
+    # They are kept out of normal attribute assignment so the model can merge
+    # them into whatever is already stored rather than replacing the whole hash,
+    # and so unknown keys are dropped there in one place.
+    def custom_data_params
+      alumnus_params[:custom_data] || {}
     end
 end

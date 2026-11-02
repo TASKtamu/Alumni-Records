@@ -1,0 +1,21 @@
+<%# T5-26: One input per user-defined field. Kept in its own partial so the
+    main alumni form only gains a single line, which keeps it out of the way of
+    the import and visibility stories touching the same screens. %>
+<% if @field_definitions.any? %>
+  <fieldset class="custom-fields">
+    <legend>Additional information</legend>
+
+    <% @field_definitions.each do |field| %>
+      <div>
+        <%= label_tag "alumnus_custom_data_#{field.key}", field.label, style: "display: block" %>
+        <%= text_field_tag "alumnus[custom_data][#{field.key}]",
+              alumnus.custom_value(field.key),
+              id: "alumnus_custom_data_#{field.key}",
+              type: field.field_type %>
+        <% if field.executive_only? %>
+          <span class="not-available">Executives only</span>
+        <% end %>
+      </div>
+    <% end %>
+  </fieldset>
+<% end %>
