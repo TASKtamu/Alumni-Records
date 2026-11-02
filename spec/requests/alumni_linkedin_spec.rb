@@ -77,8 +77,7 @@ RSpec.describe "Alumni LinkedIn links", type: :request do
 
   [ nil, "", " \t\n " ].each do |missing_address|
     it "shows N/A on both pages for #{missing_address.inspect}" do
-      # Simulate old missing data without changing the model's validation.
-      alumnus.update_column(:linkedin_url, missing_address)
+      alumnus.update!(linkedin_url: missing_address)
 
       [ alumni_path, alumnus_path(alumnus) ].each do |path|
         get path
@@ -142,17 +141,16 @@ RSpec.describe "Alumni LinkedIn links", type: :request do
       expect_linkedin_link(alumnus)
     end
 
-    it "keeps the old link when a blank edit is rejected" do
-      saved_address = alumnus.linkedin_url
+    it "saves a blank edit and renders N/A on both pages" do
       patch alumnus_path(alumnus), params: { alumnus: { linkedin_url: "" } }
 
-      expect(response).to have_http_status(:unprocessable_content)
-      errors = Nokogiri::HTML(response.body).at_css(".validation-errors")
-      expect(errors.text).to include("Linkedin url can't be blank")
-      expect(alumnus.reload.linkedin_url).to eq(saved_address)
-
-      get alumni_path
-      expect_linkedin_link(alumnus)
+      expect(response).to redirect_to(alumni_path)
+      expect(alumnus.reload.linkedin_url).to eq("")
+      [ alumni_path, alumnus_path(alumnus) ].each do |path|
+        get path
+        expect(linkedin_cell(alumnus).text.strip).to eq("N/A")
+        expect(linkedin_cell(alumnus).css("a")).to be_empty
+      end
     end
   end
 end
