@@ -6,7 +6,11 @@ Rails.application.routes.draw do
   get "help/executive-training", to: "help#executive_training", as: :executive_training_help
   get "help/member-training", to: "help#member_training", as: :member_training_help
 
-  resources :alumni
+  resources :alumni do
+    collection do
+      get :export
+    end
+  end
 
   # T5-26: Executives define extra fields on the alumni record here.
   resources :field_definitions, except: :show

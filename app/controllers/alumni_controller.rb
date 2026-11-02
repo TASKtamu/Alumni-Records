@@ -1,9 +1,11 @@
-require "csv"
+require "caxlsx"
 
 class AlumniController < ApplicationController
   before_action :set_alumnus, only: %i[ show edit update destroy ]
   # T5-13: Only signed-in TASK executives may create, change, or remove records.
-  before_action :require_sign_in, only: %i[ new create edit update destroy ]
+  before_action :require_sign_in, only: %i[ new create edit update destroy export ]
+  # T5-21: Authorization for XLSX downloads.
+  before_action :require_xlsx_sign_in, only: :index
   before_action :load_tags, only: %i[ index new create edit update ]
   # T5-26: User-defined fields shown on the form and the record page.
   before_action :load_field_definitions, only: %i[ index show new create edit update ]
@@ -32,11 +34,25 @@ class AlumniController < ApplicationController
 
     respond_to do |format|
       format.html
-      format.csv do
-        send_data generate_csv(@alumni),
-                  filename: "task-alumni-#{Date.current}.csv"
+      format.xlsx do
+        columns = Array(params[:columns]) & exportable_columns
+
+        if columns.empty?
+          redirect_to export_alumni_path,
+                      alert: "Please select at least one field."
+        else
+          send_data generate_xlsx(@alumni, columns),
+                    filename: "task-alumni-#{Date.current}.xlsx",
+                    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    disposition: "attachment"
+        end
       end
     end
+  end
+
+  # GET /alumni/export
+  def export
+    @custom_fields = FieldDefinition.ordered
   end
 
   # GET /alumni/1 or /alumni/1.json
@@ -99,6 +115,10 @@ class AlumniController < ApplicationController
   end
 
   private
+    # T5-21: Only signed-in executives may download XLSX files.
+    def require_xlsx_sign_in
+      require_sign_in if request.format.xlsx?
+    end
     # Use callbacks to share common setup or constraints between actions.
     def set_alumnus
       @alumnus = Alumnus.find(params.expect(:id))
@@ -143,27 +163,42 @@ class AlumniController < ApplicationController
       alumnus_params[:custom_data] || {}
     end
 
-    def generate_csv(alumni)
-      CSV.generate(headers: true) do |csv|
-        csv << [
-          "Name",
-          "Email",
-          "LinkedIn",
-          "Company",
-          "Role",
-          "Years Involved"
-        ]
+    def exportable_columns
+      %w[name email linkedin_url company role years_involved tags] +
+        FieldDefinition.ordered.pluck(:key).map { |key| "custom:#{key}" }
+    end
+
+    def generate_xlsx(alumni, columns)
+      fields = FieldDefinition.ordered.index_by { |field| "custom:#{field.key}" }
+
+      headers = {
+        "name" => "Name",
+        "email" => "Email",
+        "linkedin_url" => "LinkedIn",
+        "company" => "Company",
+        "role" => "Role",
+        "years_involved" => "Years Involved",
+        "tags" => "Tags"
+      }
+
+      package = Axlsx::Package.new
+
+      package.workbook.add_worksheet(name: "Alumni Records") do |sheet|
+        sheet.add_row columns.map { |column| headers[column] || fields[column].label }
 
         alumni.each do |alumnus|
-          csv << [
-            alumnus.name,
-            alumnus.email,
-            alumnus.linkedin_url,
-            alumnus.company,
-            alumnus.role,
-            alumnus.years_involved
-          ]
+          sheet.add_row columns.map { |column|
+            if column == "tags"
+              alumnus.tags.map(&:name).join(", ")
+            elsif fields.key?(column)
+              alumnus.custom_value(fields[column].key)
+            else
+              alumnus.public_send(column)
+            end
+          }, types: :string
         end
       end
+
+      package.to_stream.read
     end
 end
