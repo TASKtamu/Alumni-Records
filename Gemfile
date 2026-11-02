@@ -19,6 +19,10 @@ gem "stimulus-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 
+# Google sign-in for TASK executives [https://github.com/zquestz/omniauth-google-oauth2]
+gem "omniauth-google-oauth2"
+gem "omniauth-rails_csrf_protection"
+
 gem "csv"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
@@ -55,6 +59,9 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+
+  # Loads .env so GOOGLE_CLIENT_ID/SECRET are set without exporting them by hand.
+  gem "dotenv-rails"
 end
 
 group :development do

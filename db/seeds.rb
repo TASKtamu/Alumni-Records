@@ -2,9 +2,12 @@
 # development, test). The code here should be idempotent so that it can be executed at any point in every environment.
 # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
 
+Tag.destroy_all
 Alumnus.destroy_all
 
-Alumnus.create!([
+finance, technology = Tag.create!([ { name: "Finance" }, { name: "Technology" } ])
+
+alumni = Alumnus.create!([
   {
     name: "Jane Doe",
     email: "jane.doe@example.com",
@@ -31,4 +34,8 @@ Alumnus.create!([
   }
 ])
 
-puts "Seeded #{Alumnus.count} alumni."
+alumni[0].tags << technology
+alumni[1].tags << [ technology, finance ]
+alumni[2].tags << technology
+
+puts "Seeded #{Alumnus.count} alumni and #{Tag.count} tags."

@@ -1,5 +1,3 @@
-<p style="color: green"><%= notice %></p>
-
 <% content_for :title, "Alumni Records" %>
 
 <h1>Alumni Records</h1>
@@ -9,13 +7,14 @@
   <%= form.hidden_field :name, value: @name_filter %>
   <%= form.hidden_field :company, value: @company_filter %>
   <%= form.hidden_field :role, value: @role_filter %>
+  <%= form.hidden_field :tag_id, value: @tag_filter %>
 
   <%= form.label :q, "Search alumni records" %>
   <%= form.search_field :q, value: @query,
         placeholder: "Search by name, email, company, or role" %>
   <%= form.submit "Search", name: nil %>
   <% if @query.present? %>
-    <%= link_to "Clear search", alumni_path(sort: @sort, name: @name_filter, company: @company_filter, role: @role_filter) %>
+    <%= link_to "Clear search", alumni_path(sort: @sort, name: @name_filter, company: @company_filter, role: @role_filter, tag_id: @tag_filter) %>
   <% end %>
 <% end %>
 
@@ -26,6 +25,13 @@
   <%= render "autocomplete_filter", form: form, field: :name, label: "Filter by name", value: @name_filter, options: @names %>
   <%= render "autocomplete_filter", form: form, field: :company, label: "Filter by company", value: @company_filter, options: @companies %>
   <%= render "autocomplete_filter", form: form, field: :role, label: "Filter by role", value: @role_filter, options: @roles %>
+
+  <div class="tag-filter">
+    <%= form.label :tag_id, "Filter by tag" %>
+    <%= form.select :tag_id,
+          options_from_collection_for_select(@tags, :id, :name, @tag_filter),
+          { include_blank: "All tags" } %>
+  </div>
 
   <%= form.submit "Filter" %>
   <% if any_alumni_filters_applied? %>
@@ -42,30 +48,36 @@
     <p>There are currently no alumni records to view.</p>
   <% end %>
 <% else %>
-  <table class="alumni-table">
-    <thead>
-      <tr>
-        <th><%= sortable_alumni_header("Name", "name") %></th>
-        <th>Email</th>
-        <th>LinkedIn</th>
-        <th><%= sortable_alumni_header("Company", "company") %></th>
-        <th><%= sortable_alumni_header("Role", "role") %></th>
-        <th>Years Involved</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Alumni records">
+    <table class="alumni-table">
+      <thead>
+        <tr>
+          <th><%= sortable_alumni_header("Name", "name") %></th>
+          <th>Email</th>
+          <th>LinkedIn</th>
+          <th><%= sortable_alumni_header("Company", "company") %></th>
+          <th><%= sortable_alumni_header("Role", "role") %></th>
+          <th>Tags</th>
+          <th>Years Involved</th>
+          <%= render "alumni/custom_column_headers" %>
+          <th class="alumni-actions">Actions</th>
+        </tr>
+      </thead>
 
-    <tbody>
-      <% @alumni.each do |alumnus| %>
-        <%= render alumnus %>
-      <% end %>
-    </tbody>
-  </table>
+      <tbody>
+        <% @alumni.each do |alumnus| %>
+          <%= render alumnus %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 <% end %>
 
 <%= link_to "New Alumnus", new_alumnus_path %>
-
-<%= link_to "Export CSV",
+<% if signed_in? %>
+  | <%= link_to "Manage Tags", tags_path %>
+  | <%= link_to "Manage Fields", field_definitions_path %>
+  | <%= link_to "Export CSV",
     alumni_path(
       format: :csv,
       q: @query,
@@ -74,3 +86,4 @@
       company: @company_filter,
       role: @role_filter
     ) %>
+<% end %>

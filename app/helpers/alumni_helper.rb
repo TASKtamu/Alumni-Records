@@ -1,4 +1,27 @@
+require "uri"
+
 module AlumniHelper
+  # T5-23: Alumni LinkedIn Hyperlink
+  # Prepares a safe LinkedIn destination for the directory and details page.
+  # Trims whitespace and adds HTTPS when needed without changing stored data.
+  # Returns nil for missing, malformed, non-HTTP(S), non-LinkedIn, or credential URLs.
+  def linkedin_profile_url(value)
+    address = value.to_s.strip
+    return if address.empty?
+
+    address = "https://#{address}" unless URI.parse(address).scheme
+    uri = URI.parse(address)
+    # URI.split preserves an empty credential section that URI.parse discards.
+    return unless %w[ http https ].include?(uri.scheme) && URI.split(address)[1].nil?
+
+    host = uri.host&.downcase
+    return unless host == "linkedin.com" || host&.end_with?(".linkedin.com")
+
+    uri.to_s
+  rescue URI::InvalidURIError
+    nil
+  end
+
   # T5-7: Builds the clickable column header for sorting alumni records
   # alphabetically, similar to sorting by a column in a file browser.
   # Clicking the active column again reverts to chronological (insertion)
@@ -14,6 +37,6 @@ module AlumniHelper
   end
 
   def any_alumni_filters_applied?
-    @name_filter.present? || @company_filter.present? || @role_filter.present?
+    @name_filter.present? || @company_filter.present? || @role_filter.present? || @tag_filter.present?
   end
 end

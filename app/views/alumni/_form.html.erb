@@ -1,6 +1,6 @@
-<%= form_with(model: alumnus) do |form| %>
+<%= form_with(model: alumnus, class: "alumni-form") do |form| %>
   <% if alumnus.errors.any? %>
-    <div style="color: red">
+    <div class="validation-errors" role="alert">
       <h2><%= pluralize(alumnus.errors.count, "error") %> prohibited this alumnus from being saved:</h2>
 
       <ul>
@@ -52,6 +52,41 @@
     <% end %>
     <%= form.text_field :years_involved, placeholder: "ex: 2018, 2019" %>
   </div>
+
+  <fieldset class="tag-picker" data-controller="tag-picker"
+            data-tag-picker-options-value="<%= @tags.map { |tag| [ tag.id, tag.name ] }.to_json %>">
+    <legend>Tags</legend>
+
+    <%# Always submitted so removing every tag clears them. %>
+    <input type="hidden" name="alumnus[tag_ids][]" value="">
+
+    <ul class="tag-list" data-tag-picker-target="list">
+      <% alumnus.tags.each do |tag| %>
+        <li class="tag-chip" data-name="<%= tag.name %>">
+          <%= tag.name %>
+          <button type="button" class="tag-remove" data-action="tag-picker#remove"
+                  aria-label="Remove tag <%= tag.name %>">&times;</button>
+          <input type="hidden" name="alumnus[tag_ids][]" value="<%= tag.id %>">
+        </li>
+      <% end %>
+    </ul>
+
+    <div class="tag-add">
+      <label for="tag-picker-input">Add a tag</label>
+      <input type="text" id="tag-picker-input" list="tag-picker-options" autocomplete="off"
+             placeholder="Pick or type a new tag, then press Enter"
+             data-tag-picker-target="input"
+             data-action="keydown->tag-picker#keydown">
+      <button type="button" data-action="tag-picker#add">Add</button>
+      <datalist id="tag-picker-options">
+        <% @tags.each do |tag| %>
+          <option value="<%= tag.name %>"></option>
+        <% end %>
+      </datalist>
+    </div>
+  </fieldset>
+
+  <%= render "alumni/custom_fields", alumnus: alumnus %>
 
   <div>
     <%= form.submit %>

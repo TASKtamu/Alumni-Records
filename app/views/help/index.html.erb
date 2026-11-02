@@ -1,0 +1,19 @@
+<% content_for :title, "Help Center | TASK" %>
+
+<div class="help-page">
+  <%= link_to "← Back to Alumni Records", alumni_path, class: "help-back-link" %>
+
+  <h1>Help Center</h1>
+
+  <p class="help-intro">
+    Select a guide below to find information about using
+    and maintaining the TASK Alumni Directory.
+  </p>
+
+  <nav class="help-page-nav" aria-label="Help guides">
+    <ul>
+      <li><%= link_to "Member Help", member_help_path %></li>
+      <li><%= link_to "Executive Help", executive_help_path %></li>
+    </ul>
+  </nav>
+</div>

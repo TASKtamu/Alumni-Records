@@ -1,0 +1,11 @@
+<% content_for :title, "New Field" %>
+
+<h1>New Field</h1>
+
+<%= render "form", field_definition: @field_definition %>
+
+<br>
+
+<div>
+  <%= link_to "Back to Manage Fields", field_definitions_path %>
+</div>

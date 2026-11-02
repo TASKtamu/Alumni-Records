@@ -1,0 +1,44 @@
+<% content_for :title, "Manage Fields" %>
+
+<h1>Manage Fields</h1>
+
+<p>
+  Fields added here appear on every alumnus record. Adding one does not require
+  a developer or a new version of the site.
+</p>
+
+<p><%= link_to "Add a field", new_field_definition_path %></p>
+
+<% if @field_definitions.any? %>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Custom fields">
+    <table class="alumni-table">
+      <thead>
+        <tr>
+          <th scope="col">Field</th>
+          <th scope="col">Type</th>
+          <th scope="col">Visible to</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @field_definitions.each do |field| %>
+          <tr id="<%= dom_id field %>">
+            <td><%= field.label %></td>
+            <td><%= field.field_type.capitalize %></td>
+            <td><%= field.executive_only? ? "Executives only" : "Everyone" %></td>
+            <td>
+              <%= link_to "Edit", edit_field_definition_path(field) %>
+              <%= button_to "Delete", field_definition_path(field), method: :delete,
+                    aria: { label: "Delete field #{field.label}" },
+                    data: { turbo_confirm: "Delete \"#{field.label}\"? Every value saved under it will also be deleted. This action cannot be undone." } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="not-available">No extra fields yet.</p>
+<% end %>
+
+<p><%= link_to "Back to alumni", alumni_path %></p>
