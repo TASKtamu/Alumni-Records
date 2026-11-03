@@ -66,7 +66,12 @@
           <% if column?("tags") %><th>Tags</th><% end %>
           <% if column?("years_involved") %><th>Years Involved</th><% end %>
           <%= render "alumni/custom_column_headers" %>
-          <th class="alumni-actions">Actions</th>
+          <% if signed_in? %>
+            <th class="alumni-actions">Actions</th>
+          <% end %>
+          <% if signed_in? %>
+            <th class="bulk-selection-heading">Select</th>
+          <% end %>
         </tr>
       </thead>
 
@@ -81,7 +86,19 @@
 
 <%= turbo_frame_tag "alumnus_sidebar" %>
 
-<%= link_to "New Alumnus", new_alumnus_path %>
+<% if signed_in? && @alumni.any? %>
+  <%= form_with url: confirm_bulk_destroy_alumni_path,
+                method: :post,
+                id: "bulk-delete-form",
+                class: "bulk-delete-form",
+                data: { turbo: false } do %>
+    <%= submit_tag "Review deletion", class: "admin-button" %>
+  <% end %>
+<% end %>
+
+<% if signed_in? %>
+  <%= link_to "New Alumnus", new_alumnus_path %>
+<% end %>
 <% if signed_in? %>
   | <%= link_to "Import CSV", new_alumni_import_path %>
   | <%= link_to "Manage Tags", tags_path %>

@@ -65,15 +65,20 @@
     </td>
   <% end %>
 
-  <td class="alumni-actions">
-    <%# T5-25: The name can scroll out of view; this column stays on screen. %>
-    <% if signed_in? %>
+  <% if signed_in? %>
+    <td class="alumni-actions">
+      <%# T5-25: The name can scroll out of view; this column stays on screen. %>
       <%= link_to "Details", alumnus_path(alumnus), data: { turbo_frame: "alumnus_sidebar" },
             aria: { label: "Details for #{alumnus.name}" } %>
-    <% end %>
-    <%= link_to "Edit", edit_alumnus_path(alumnus) %>
-    <%= button_to "Delete", alumnus_path(alumnus), method: :delete,
-          aria: { label: "Delete #{alumnus.name}" },
-          data: { turbo_confirm: "Delete #{alumnus.name}? This action cannot be undone." } %>
-  </td>
+      <%= link_to "Edit", edit_alumnus_path(alumnus) %>
+      <%= button_to "Delete", alumnus_path(alumnus), method: :delete,
+            aria: { label: "Delete #{alumnus.name}" },
+            data: { turbo_confirm: "Delete #{alumnus.name}? This action cannot be undone." } %>
+    </td>
+    <td class="bulk-selection-cell">
+      <%= check_box_tag "alumnus_ids[]", alumnus.id, false,
+            id: "select_alumnus_#{alumnus.id}", form: "bulk-delete-form",
+            aria: { label: "Select #{alumnus.name} for deletion" } %>
+    </td>
+  <% end %>
 </tr>

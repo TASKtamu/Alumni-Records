@@ -3,7 +3,7 @@ require "caxlsx"
 class AlumniController < ApplicationController
   before_action :set_alumnus, only: %i[ show edit update destroy ]
   # T5-13: Only signed-in TASK executives may create, change, or remove records.
-  before_action :require_sign_in, only: %i[ new create edit update destroy export ]
+  before_action :require_sign_in, only: %i[ new create edit update destroy export confirm_bulk_destroy bulk_destroy ]
   # T5-21: Authorization for XLSX downloads.
   before_action :require_xlsx_sign_in, only: :index
   before_action :load_tags, only: %i[ index new create edit update ]
@@ -116,6 +116,37 @@ class AlumniController < ApplicationController
     end
   end
 
+  # Shows the exact records that will be removed. This action never mutates data.
+  def confirm_bulk_destroy
+    @selected_alumni = selected_alumni_for_bulk_action
+    redirect_to(alumni_path, alert: "Select at least one alumni record to delete.") if @selected_alumni.empty?
+  rescue ArgumentError
+    redirect_to alumni_path, alert: "The selected alumni records could not be found. Refresh and try again."
+  end
+
+  def bulk_destroy
+    ids = normalized_alumni_ids
+    return redirect_to(alumni_path, alert: "Select at least one alumni record to delete.") if ids.empty?
+
+    deleted_count = 0
+    Alumnus.transaction do
+      records = Alumnus.where(id: ids).order(:id).lock.to_a
+      raise ActiveRecord::RecordNotFound unless records.length == ids.length
+
+      records.each do |alumnus|
+        alumnus.destroy!
+        deleted_count += 1
+      end
+    end
+
+    redirect_to alumni_path,
+                notice: "#{deleted_count} alumni records were successfully deleted.",
+                status: :see_other
+  rescue ArgumentError, ActiveRecord::RecordNotFound, ActiveRecord::RecordNotDestroyed
+    redirect_to alumni_path,
+                alert: "The selected alumni records could not all be deleted. Refresh and try again."
+  end
+
   private
     # T5-21: Only signed-in executives may download XLSX files.
     def require_xlsx_sign_in
@@ -124,6 +155,32 @@ class AlumniController < ApplicationController
     # Use callbacks to share common setup or constraints between actions.
     def set_alumnus
       @alumnus = Alumnus.find(params.expect(:id))
+    end
+
+    def normalized_alumni_ids
+      raw_ids = params[:alumnus_ids]
+      return [] if raw_ids.blank?
+      raise ArgumentError unless raw_ids.is_a?(Array)
+
+      ids = raw_ids.map do |id|
+        value = id.to_s
+        raise ArgumentError unless value.match?(/\A[1-9]\d*\z/)
+
+        value.to_i
+      end.uniq
+      raise ArgumentError if ids.empty?
+
+      ids
+    end
+
+    def selected_alumni_for_bulk_action
+      ids = normalized_alumni_ids
+      return [] if ids.empty?
+
+      records = Alumnus.where(id: ids).order(:name).to_a
+      raise ArgumentError unless records.length == ids.length
+
+      records
     end
 
     # T5-13: Tags available to filter by or assign, alphabetically.

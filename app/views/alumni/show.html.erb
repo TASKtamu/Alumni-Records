@@ -7,7 +7,9 @@
           <% if column?(key) %><th scope="col"><%= label %></th><% end %>
         <% end %>
         <%= render "alumni/custom_column_headers" %>
-        <th scope="col" class="alumni-actions">Actions</th>
+        <% if signed_in? %>
+          <th scope="col" class="alumni-actions">Actions</th>
+        <% end %>
       </tr>
     </thead>
     <tbody>
@@ -17,11 +19,15 @@
 </div>
 
 <div>
-  <%= link_to "Edit this alumnus", edit_alumnus_path(@alumnus) %> |
+  <% if signed_in? %>
+    <%= link_to "Edit this alumnus", edit_alumnus_path(@alumnus) %> |
+  <% end %>
   <%= link_to "Back to alumni", alumni_path %>
 
-  <%= button_to "Delete this alumnus", @alumnus, method: :delete,
-        data: { turbo_confirm: "Delete #{@alumnus.name}? This action cannot be undone." } %>
+  <% if signed_in? %>
+    <%= button_to "Delete this alumnus", @alumnus, method: :delete,
+          data: { turbo_confirm: "Delete #{@alumnus.name}? This action cannot be undone." } %>
+  <% end %>
 </div>
 
 <%= render layout: "sidebar", locals: { alumnus: @alumnus } do %>
