@@ -52,10 +52,10 @@ RSpec.describe "Restricted alumni fields", type: :request do
   describe "choosing columns (AC1, AC7)" do
     before { sign_in_as(email: "tasktamu@tamu.edu") }
 
-    it "shows current settings on the Manage Columns page" do
+    it "shows current settings in the Manage Fields preview" do
       hide("email")
 
-      get edit_directory_columns_path
+      get field_definitions_path
 
       expect(page.at_css("input[value='email']")["checked"]).to be_nil
       expect(page.at_css("input[value='company']")["checked"]).not_to be_nil
@@ -64,7 +64,7 @@ RSpec.describe "Restricted alumni fields", type: :request do
     it "saves the selection and keeps it applied on reload" do
       patch directory_columns_path, params: { built_in: %w[ company role ] }
 
-      expect(response).to redirect_to(alumni_path)
+      expect(response).to redirect_to(field_definitions_path)
       2.times do
         get alumni_path
         expect(page.css("thead th").map { |th| th.text.strip }).to eq(%w[ Name Company Role Actions ])
@@ -78,10 +78,24 @@ RSpec.describe "Restricted alumni fields", type: :request do
       expect(page.css("thead th").map { |th| th.text.strip }).to eq(%w[ Name Actions ])
     end
 
-    it "lets executives reach the page from the directory" do
-      get alumni_path
+    it "previews records with hidden columns marked" do
+      hide("company")
 
-      expect(page.at_css("a[href='#{edit_directory_columns_path}']")).not_to be_nil
+      get field_definitions_path
+
+      preview = page.at_css("table.column-preview")
+      expect(preview.text).to include("Zoe Finch", "Hidden Corp")
+      expect(preview.at_css("td[data-column='built_in_company']")["class"]).to include("is-hidden")
+      expect(preview.at_css("td[data-column='built_in_role']")["class"]).not_to include("is-hidden")
+    end
+
+    it "lists user-defined fields as preview columns" do
+      field = FieldDefinition.create!(label: "Age", visibility: "executive_only")
+
+      get field_definitions_path
+
+      box = page.at_css("table.column-preview input[name='custom[]'][value='#{field.key}']")
+      expect(box["checked"]).to be_nil
     end
   end
 
@@ -225,8 +239,8 @@ RSpec.describe "Restricted alumni fields", type: :request do
       expect(HiddenField.count).to eq(6)
     end
 
-    it "cannot open Manage Columns" do
-      get edit_directory_columns_path
+    it "cannot open the preview" do
+      get field_definitions_path
 
       expect(response).to redirect_to(alumni_path)
     end

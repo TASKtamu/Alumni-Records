@@ -22,8 +22,8 @@ Rails.application.routes.draw do
   # T5-26: Executives define extra fields on the alumni record here.
   resources :field_definitions, except: :show
 
-  # T5-24: Executives choose the directory's columns here.
-  resource :directory_columns, only: %i[ edit update ]
+  # T5-24: Saves the column choice made on Manage Fields.
+  resource :directory_columns, only: :update
 
   resources :tags, except: :show do
     resources :taggings, only: %i[ create destroy ]

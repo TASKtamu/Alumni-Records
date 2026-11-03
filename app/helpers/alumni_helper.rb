@@ -40,19 +40,45 @@ module AlumniHelper
   # T5-24: This is how executives reveal hidden fields, so it lists every field
   # the viewer is allowed to read rather than only the directory columns.
   def alumnus_panel_details(alumnus, field_definitions)
-    values = {
+    values = built_in_values(alumnus).except(*restricted_fields)
+
+    built_in = values.map { |key, value| [ HiddenField::BUILT_IN_FIELDS.fetch(key), value ] }
+    custom = field_definitions.map { |field| [ field.label, alumnus.custom_value(field.key) ] }
+
+    (built_in + custom).select { |_label, value| value.present? }
+  end
+
+  # T5-24: Display value of each built-in field, keyed as in HiddenField.
+  def built_in_values(alumnus)
+    {
       "email" => alumnus.email,
       "linkedin_url" => alumnus.linkedin_url,
       "company" => alumnus.company,
       "role" => alumnus.role,
       "tags" => alumnus.tags.map(&:name).join(", "),
       "years_involved" => alumnus.years_involved
-    }.except(*restricted_fields)
+    }
+  end
 
-    built_in = values.map { |key, value| [ HiddenField::BUILT_IN_FIELDS.fetch(key), value ] }
-    custom = field_definitions.map { |field| [ field.label, alumnus.custom_value(field.key) ] }
+  # T5-24: One toggleable column in the Manage Fields preview. param is the
+  # checkbox name the directory columns form submits it under.
+  PreviewColumn = Data.define(:id, :param, :key, :label, :hidden)
 
-    (built_in + custom).select { |_label, value| value.present? }
+  def directory_preview_columns(field_definitions, hidden_keys)
+    built_in = HiddenField::BUILT_IN_FIELDS.map do |key, label|
+      PreviewColumn.new(id: "built_in_#{key}", param: "built_in[]", key: key, label: label,
+                        hidden: hidden_keys.include?(key))
+    end
+    custom = field_definitions.map do |field|
+      PreviewColumn.new(id: "custom_#{field.key}", param: "custom[]", key: field.key, label: field.label,
+                        hidden: field.executive_only?)
+    end
+
+    built_in + custom
+  end
+
+  def preview_value(alumnus, column)
+    column.param == "custom[]" ? alumnus.custom_value(column.key) : built_in_values(alumnus)[column.key]
   end
 
   # T5-24: Whether the table on this page includes a built-in column.

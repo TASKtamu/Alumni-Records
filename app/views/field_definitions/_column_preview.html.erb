@@ -1,0 +1,48 @@
+<%# T5-24: Choose the directory's columns on a preview of real records. %>
+<% columns = directory_preview_columns(@field_definitions, @hidden_keys) %>
+
+<%= form_with url: directory_columns_path, method: :patch, class: "column-preview-form",
+      data: { controller: "column-preview" } do |form| %>
+  <h2>Directory columns</h2>
+  <p>
+    Uncheck a column to take it out of the directory. Members cannot see a hidden
+    column at all; executives see it under Details.
+  </p>
+
+  <%= label_tag :preview_as, "Preview as" %>
+  <%= select_tag :preview_as, options_for_select([ [ "Member", "member" ], [ "Executive", "executive" ] ]),
+        data: { column_preview_target: "audience", action: "column-preview#render" } %>
+
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Directory preview">
+    <table class="alumni-table column-preview preview-member" data-column-preview-target="table">
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <% columns.each do |column| %>
+            <th scope="col" data-column="<%= column.id %>" class="<%= "is-hidden" if column.hidden %>">
+              <label>
+                <%= check_box_tag column.param, column.key, !column.hidden, id: column.id,
+                      data: { column: column.id, action: "column-preview#render" } %>
+                <%= column.label %>
+              </label>
+            </th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @preview_alumni.each do |alumnus| %>
+          <tr>
+            <td><%= alumnus.name %></td>
+            <% columns.each do |column| %>
+              <td data-column="<%= column.id %>" class="<%= "is-hidden" if column.hidden %>">
+                <span class="preview-value"><%= preview_value(alumnus, column) %></span>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <%= form.submit "Save columns" %>
+<% end %>

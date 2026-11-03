@@ -7,6 +7,10 @@
   a developer or a new version of the site.
 </p>
 
+<%= render "column_preview" %>
+
+<h2>Fields</h2>
+
 <p><%= link_to "Add a field", new_field_definition_path %></p>
 
 <% if @field_definitions.any? %>

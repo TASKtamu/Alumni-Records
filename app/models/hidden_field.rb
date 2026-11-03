@@ -17,7 +17,7 @@ class HiddenField < ApplicationRecord
     pluck(:key)
   end
 
-  # Applies a selection from Manage Columns: everything not listed is hidden.
+  # Applies the column selection from Manage Fields: everything not listed is hidden.
   # Unknown keys are ignored, and a partly applied selection is never saved.
   def self.show_only(built_in_keys:, custom_keys:)
     transaction do
