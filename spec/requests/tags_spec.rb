@@ -9,7 +9,7 @@ RSpec.describe "Tags", type: :request do
   let!(:finance) { Tag.create!(name: "Finance") }
 
   context "when signed in" do
-    before { sign_in_as(email: "tasktamu@tamu.edu") }
+    before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
     it "creates a tag (AC1)" do
       expect {
@@ -67,7 +67,7 @@ RSpec.describe "Manage Tags page", type: :request do
   end
 
   context "when signed in" do
-    before { sign_in_as(email: "tasktamu@tamu.edu") }
+    before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
     it "lists alumni as add buttons once a tag is selected" do
       get tags_path(tag_id: finance.id)

@@ -19,7 +19,7 @@ RSpec.describe "Custom alumni fields", type: :request do
   end
 
   describe "adding a field (AC1)" do
-    before { sign_in_as(email: "tasktamu@tamu.edu") }
+    before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
     it "creates the field without changing the database structure" do
       expect {
@@ -43,7 +43,7 @@ RSpec.describe "Custom alumni fields", type: :request do
   describe "the field on the alumni form (AC2)" do
     before do
       FieldDefinition.create!(label: "Phone Number")
-      sign_in_as(email: "tasktamu@tamu.edu")
+      sign_in_as_admin(email: "tasktamu@tamu.edu")
     end
 
     it "shows an input for it when editing an alumnus" do
@@ -57,7 +57,7 @@ RSpec.describe "Custom alumni fields", type: :request do
   describe "saving and showing a value (AC3)" do
     before do
       FieldDefinition.create!(label: "Phone Number")
-      sign_in_as(email: "tasktamu@tamu.edu")
+      sign_in_as_admin(email: "tasktamu@tamu.edu")
     end
 
     it "stores the value submitted with the record" do
@@ -99,7 +99,7 @@ RSpec.describe "Custom alumni fields", type: :request do
       FieldDefinition.create!(label: "Phone Number")
       FieldDefinition.create!(label: "Major")
       alumnus.update!(custom_data: { "phone_number" => "979-555-0134" })
-      sign_in_as(email: "tasktamu@tamu.edu")
+      sign_in_as_admin(email: "tasktamu@tamu.edu")
     end
 
     it "keeps values for fields that were not submitted" do
@@ -133,7 +133,7 @@ RSpec.describe "Custom alumni fields", type: :request do
     end
 
     it "shows it to a signed-in executive" do
-      sign_in_as(email: "tasktamu@tamu.edu")
+      sign_in_as_admin(email: "tasktamu@tamu.edu")
 
       get alumnus_path(alumnus)
 

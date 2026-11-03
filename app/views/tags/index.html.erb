@@ -25,7 +25,7 @@
   </nav>
 <% end %>
 
-<% if signed_in? %>
+<% if admin? %>
   <%= form_with model: @tag, class: "alumni-filters tag-create" do |form| %>
     <%= form.label :name, "Create a tag" %>
     <%= form.text_field :name, placeholder: "ex: Finance, Accounting Analyst" %>
@@ -36,7 +36,7 @@
 <% if @selected_tag %>
   <section class="tag-panel" aria-label="Selected tag">
     <h2>Tag: <%= @selected_tag.name %></h2>
-    <% if signed_in? %>
+    <% if admin? %>
       <p>Click an alumnus below to add or remove this tag.</p>
       <%= link_to "Rename", edit_tag_path(@selected_tag) %>
       <%= button_to "Delete tag", tag_path(@selected_tag), method: :delete,
@@ -82,7 +82,7 @@
           <% tagging = @taggings_by_alumnus_id[alumnus.id] %>
           <tr id="<%= dom_id alumnus %>" class="<%= "tagged" if tagging %>">
             <td>
-              <% if @selected_tag && signed_in? %>
+              <% if @selected_tag && admin? %>
                 <% if tagging %>
                   <%= button_to alumnus.name, tag_tagging_path(@selected_tag, tagging), method: :delete,
                         class: "member-toggle",

@@ -20,7 +20,7 @@ RSpec.describe "Deleting alumni records", type: :request do
     )
   end
 
-  before { sign_in_as(email: "tasktamu@tamu.edu") }
+  before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
   it "renders a named delete control with a confirmation warning" do
     get alumni_path

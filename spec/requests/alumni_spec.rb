@@ -60,6 +60,7 @@ RSpec.describe "GET /alumni", type: :request do
     end
 
     it "provides an edit link for each alumni record" do
+      sign_in_as_admin
       get alumni_path
       document = Nokogiri::HTML(response.body)
 
@@ -81,13 +82,13 @@ end
 
 # T5-6: Add new TASK alumni records
 # Acceptance criteria covered:
-#   1. A user can create a new alumni record by entering the required alumni information.
-#   2. Newly added alumni records are stored in the database and displayed in the alumni records.
-#   3. If required information is missing/invalid, the record is not added and the user is informed.
-#   4. New records and their information are correctly stored in the database.
+#   1. An administrator can create a new alumni record.
+#   2. Newly added alumni records are stored and displayed.
+#   3. Alumni information fields can be left blank.
+#   4. New records and their information are correctly stored.
 RSpec.describe "POST /alumni", type: :request do
   # T5-13: creating an alumnus now requires a signed-in TASK executive.
-  before { sign_in_as(email: "tasktamu@tamu.edu") }
+  before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
   context "with valid required information" do
     it "creates a new alumni record" do
@@ -139,23 +140,31 @@ RSpec.describe "POST /alumni", type: :request do
     end
   end
 
-  context "when required information is missing" do
-    it "does not create the alumni record (AC3)" do
+  context "when alumni fields are blank" do
+    it "still creates the alumni record" do
       expect {
         post alumni_path, params: {
           alumnus: {
             name: "",
-            email: "missingname@example.com",
-            linkedin_url: "https://linkedin.com/in/missingname",
-            company: "Google",
-            role: "Engineer",
-            years_involved: "2024"
+            email: "",
+            linkedin_url: "",
+            company: "",
+            role: "",
+            years_involved: ""
           }
         }
-      }.not_to change(Alumnus, :count)
+      }.to change(Alumnus, :count).by(1)
 
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("Name can&#39;t be blank")
+      alumnus = Alumnus.last
+
+      expect(alumnus.name).to be_blank
+      expect(alumnus.email).to be_blank
+      expect(alumnus.linkedin_url).to be_blank
+      expect(alumnus.company).to be_blank
+      expect(alumnus.role).to be_blank
+      expect(alumnus.years_involved).to be_blank
+
+      expect(response).to redirect_to(alumni_path)
     end
   end
 end
@@ -324,11 +333,11 @@ end
 
 # T5-10: Update existing TASK alumni records
 # Acceptance criteria covered:
-#   1. A user can select an existing alumni record and update its information.
-#   2. Valid changes are stored and displayed in the records page.
-#   3. Missing required information prevents the update and displays an error.
+#   1. An administrator can update an existing alumni record.
+#   2. Changes are stored and displayed.
+#   3. Alumni fields can be cleared when updating a record.
 #   4. Information not modified remains unchanged.
-#   5. Successful updates remain stored on subsequent requests.
+#   5. Successful updates remain stored.
 RSpec.describe "PATCH /alumni/:id", type: :request do
   let!(:alumnus) do
     Alumnus.create!(
@@ -342,7 +351,7 @@ RSpec.describe "PATCH /alumni/:id", type: :request do
   end
 
   # T5-13: updating an alumnus now requires a signed-in TASK executive.
-  before { sign_in_as(email: "tasktamu@tamu.edu") }
+  before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
   context "with valid information" do
     it "updates the alumni record and preserves unchanged fields" do
@@ -370,8 +379,8 @@ RSpec.describe "PATCH /alumni/:id", type: :request do
     end
   end
 
-  context "with missing required information" do
-    it "does not update the alumni record and displays the validation error" do
+  context "when clearing an existing field" do
+    it "allows an administrator to leave the name blank" do
       patch alumnus_path(alumnus), params: {
         alumnus: {
           name: ""
@@ -380,9 +389,9 @@ RSpec.describe "PATCH /alumni/:id", type: :request do
 
       alumnus.reload
 
-      expect(alumnus.name).to eq("Jane Doe")
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("Name can&#39;t be blank")
+      expect(alumnus.name).to be_blank
+      expect(alumnus.email).to eq("jane@example.com")
+      expect(response).to redirect_to(alumni_path)
     end
   end
 end

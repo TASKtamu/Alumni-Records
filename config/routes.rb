@@ -8,6 +8,9 @@ Rails.application.routes.draw do
 
   resources :alumni
 
+  # T5-28: Administrators can grant or remove administrative access.
+  resources :admin_emails, only: %i[ index create destroy ]
+
   # T5-26: Executives define extra fields on the alumni record here.
   resources :field_definitions, except: :show
 

@@ -50,10 +50,12 @@
     </td>
   <% end %>
 
-  <td class="alumni-actions">
-    <%= link_to "Edit", edit_alumnus_path(alumnus) %>
-    <%= button_to "Delete", alumnus_path(alumnus), method: :delete,
-          aria: { label: "Delete #{alumnus.name}" },
-          data: { turbo_confirm: "Delete #{alumnus.name}? This action cannot be undone." } %>
-  </td>
+  <% if admin? %>
+    <td class="alumni-actions">
+      <%= link_to "Edit", edit_alumnus_path(alumnus) %>
+      <%= button_to "Delete", alumnus_path(alumnus), method: :delete,
+            aria: { label: "Delete #{alumnus.name}" },
+            data: { turbo_confirm: "Delete #{alumnus.name}? This action cannot be undone." } %>
+    </td>
+  <% end %>
 </tr>

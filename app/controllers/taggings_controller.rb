@@ -1,6 +1,6 @@
 # T5-13: Adds or removes one tag on one alumnus from the Manage Tags page.
 class TaggingsController < ApplicationController
-  before_action :require_sign_in
+  before_action :require_admin
   before_action :set_tag
 
   def create

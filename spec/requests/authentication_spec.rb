@@ -31,7 +31,7 @@ RSpec.describe "Authentication", type: :request do
     end
 
     it "grants access to the restricted new-alumnus page (AC1, AC4)" do
-      sign_in_as(email: "tasktamu@tamu.edu")
+      sign_in_as_admin(email: "tasktamu@tamu.edu")
 
       get new_alumnus_path
       expect(response).to have_http_status(:ok)
@@ -106,7 +106,7 @@ RSpec.describe "Authentication", type: :request do
 
   context "after logging out (AC6)" do
     it "can no longer reach restricted features without signing in again" do
-      sign_in_as(email: "tasktamu@tamu.edu")
+      sign_in_as_admin(email: "tasktamu@tamu.edu")
       get new_alumnus_path
       expect(response).to have_http_status(:ok)
 

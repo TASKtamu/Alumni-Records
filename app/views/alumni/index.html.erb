@@ -60,7 +60,9 @@
           <th>Tags</th>
           <th>Years Involved</th>
           <%= render "alumni/custom_column_headers" %>
-          <th class="alumni-actions">Actions</th>
+          <% if admin? %>
+            <th class="alumni-actions">Actions</th>
+          <% end %>
         </tr>
       </thead>
 
@@ -73,8 +75,9 @@
   </div>
 <% end %>
 
-<%= link_to "New Alumnus", new_alumnus_path %>
-<% if signed_in? %>
+<% if admin? %>
+  <%= link_to "New Alumnus", new_alumnus_path %>
   | <%= link_to "Manage Tags", tags_path %>
   | <%= link_to "Manage Fields", field_definitions_path %>
+  | <%= link_to "Manage Administrators", admin_emails_path %>
 <% end %>

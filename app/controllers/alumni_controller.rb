@@ -1,7 +1,8 @@
 class AlumniController < ApplicationController
   before_action :set_alumnus, only: %i[ show edit update destroy ]
   # T5-13: Only signed-in TASK executives may create, change, or remove records.
-  before_action :require_sign_in, only: %i[ new create edit update destroy ]
+  # T5-28: Only approved administrators may create, change, or remove records.
+  before_action :require_admin, only: %i[ new create edit update destroy ]
   before_action :load_tags, only: %i[ index new create edit update ]
   # T5-26: User-defined fields shown on the form and the record page.
   before_action :load_field_definitions, only: %i[ index show new create edit update ]
@@ -102,7 +103,7 @@ class AlumniController < ApplicationController
     # T5-26: Executives see every user-defined field; members see only the ones
     # marked visible to them.
     def load_field_definitions
-      @field_definitions = FieldDefinition.visible_to(signed_in?)
+      @field_definitions = FieldDefinition.visible_to(admin?)
     end
 
     # Only allow a list of trusted parameters through.

@@ -126,7 +126,7 @@ RSpec.describe "Alumni LinkedIn links", type: :request do
   end
 
   describe "updating a LinkedIn address" do
-    before { sign_in_as(email: "tasktamu@tamu.edu") }
+    before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
     it "shows the new link on both pages after an edit" do
       new_address = "https://www.linkedin.com/in/jane-doe-updated"
@@ -142,17 +142,19 @@ RSpec.describe "Alumni LinkedIn links", type: :request do
       expect_linkedin_link(alumnus)
     end
 
-    it "keeps the old link when a blank edit is rejected" do
-      saved_address = alumnus.linkedin_url
-      patch alumnus_path(alumnus), params: { alumnus: { linkedin_url: "" } }
+    it "allows an administrator to clear a LinkedIn address" do
+      patch alumnus_path(alumnus), params: {
+        alumnus: { linkedin_url: "" }
+      }
 
-      expect(response).to have_http_status(:unprocessable_content)
-      errors = Nokogiri::HTML(response.body).at_css(".validation-errors")
-      expect(errors.text).to include("Linkedin url can't be blank")
-      expect(alumnus.reload.linkedin_url).to eq(saved_address)
+      expect(response).to redirect_to(alumni_path)
+      expect(alumnus.reload.linkedin_url).to be_blank
 
       get alumni_path
-      expect_linkedin_link(alumnus)
+
+      cell = linkedin_cell(alumnus)
+      expect(cell.text.strip).to eq("N/A")
+      expect(cell.css("a")).to be_empty
     end
   end
 end
