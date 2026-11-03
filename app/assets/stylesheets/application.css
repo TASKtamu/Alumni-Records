@@ -684,3 +684,26 @@ textarea::placeholder {
   padding: 8px 14px;
   cursor: pointer;
 }
+
+.bulk-delete-form,
+.bulk-delete-confirmation {
+  margin-top: 1rem;
+}
+
+.bulk-selection-cell,
+.bulk-selection-heading {
+  text-align: center;
+}
+
+.bulk-delete-confirmation {
+  max-width: 42rem;
+  padding: 1.5rem;
+  border: 1px solid #ddd;
+  border-radius: 0.5rem;
+}
+
+.bulk-delete-confirmation form {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}

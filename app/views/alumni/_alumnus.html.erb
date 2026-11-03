@@ -75,5 +75,12 @@
             aria: { label: "Delete #{alumnus.name}" },
             data: { turbo_confirm: "Delete #{alumnus.name}? This action cannot be undone." } %>
     </td>
+    <% if current_page?(alumni_path) %>
+      <td class="bulk-selection-cell">
+        <%= check_box_tag "alumnus_ids[]", alumnus.id, false,
+              id: "select_alumnus_#{alumnus.id}", form: "bulk-delete-form",
+              aria: { label: "Select #{alumnus.name} for deletion" } %>
+      </td>
+    <% end %>
   <% end %>
 </tr>
