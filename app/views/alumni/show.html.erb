@@ -3,12 +3,9 @@
     <thead>
       <tr>
         <th scope="col">Name</th>
-        <th scope="col">Email</th>
-        <th scope="col">LinkedIn</th>
-        <th scope="col">Company</th>
-        <th scope="col">Role</th>
-        <th scope="col">Tags</th>
-        <th scope="col">Years Involved</th>
+        <% HiddenField::BUILT_IN_FIELDS.each do |key, label| %>
+          <% if column?(key) %><th scope="col"><%= label %></th><% end %>
+        <% end %>
         <%= render "alumni/custom_column_headers" %>
         <th scope="col" class="alumni-actions">Actions</th>
       </tr>

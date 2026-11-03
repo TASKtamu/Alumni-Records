@@ -33,16 +33,16 @@ RSpec.describe "Alumni notes", type: :request do
       expect(page.at_css("turbo-frame#alumnus_sidebar")).not_to be_nil
     end
 
-    it "gives signed-in executives a Notes link in the Actions column" do
+    it "gives signed-in executives a Details link in the Actions column" do
       sign_in_as(email: "tasktamu@tamu.edu")
       get alumni_path
 
       link = page.at_css("#alumnus_#{zoe.id} .alumni-actions a[data-turbo-frame='alumnus_sidebar']")
-      expect(link.text).to eq("Notes")
+      expect(link.text).to eq("Details")
       expect(link["href"]).to eq(alumnus_path(zoe))
     end
 
-    it "hides the Notes link from visitors who are not signed in" do
+    it "hides the Details link from visitors who are not signed in" do
       get alumni_path
 
       expect(page.at_css("#alumnus_#{zoe.id} .alumni-actions a[data-turbo-frame]")).to be_nil

@@ -564,6 +564,44 @@ textarea::placeholder {
   font-size: 0.8rem;
 }
 
+/* T5-24: Directory preview on Manage Fields. A hidden column stays in the
+   preview so it can be switched back on. */
+.column-preview th label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.column-preview th label[hidden] {
+  display: none;
+}
+
+.column-preview th input {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+}
+
+.column-preview .is-hidden {
+  background: #f3f3f3;
+  color: #777;
+}
+
+.column-preview.preview-member td.is-hidden .preview-value {
+  display: none;
+}
+
+.column-preview.preview-member td.is-hidden::after {
+  content: "Hidden";
+  font-style: italic;
+}
+
+.column-preview:not(.preview-member) td.is-hidden::after {
+  content: " (Details only)";
+  font-size: 0.8rem;
+  font-style: italic;
+
 .note-meta form {
   display: inline;
 }

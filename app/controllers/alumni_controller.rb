@@ -9,17 +9,19 @@ class AlumniController < ApplicationController
   before_action :load_tags, only: %i[ index new create edit update ]
   # T5-26: User-defined fields shown on the form and the record page.
   before_action :load_field_definitions, only: %i[ index show new create edit update ]
+  before_action :load_hidden_columns, only: %i[ index show ]
 
   # GET /alumni or /alumni.json
   def index
-    @sort = params[:sort] if Alumnus::SORTABLE_COLUMNS.include?(params[:sort])
+    sortable = Alumnus::SORTABLE_COLUMNS - restricted_fields
+    @sort = params[:sort] if sortable.include?(params[:sort])
     @query = params[:q]
     @name_filter = params[:name].presence
-    @company_filter = params[:company].presence
-    @role_filter = params[:role].presence
-    @tag_filter = params[:tag_id].presence
+    @company_filter = params[:company].presence unless restricted_fields.include?("company")
+    @role_filter = params[:role].presence unless restricted_fields.include?("role")
+    @tag_filter = params[:tag_id].presence unless restricted_fields.include?("tags")
 
-    searched = Alumnus.search(@query)
+    searched = Alumnus.search(@query, excluding: restricted_fields)
 
     @alumni = searched.filter_by_name(@name_filter)
                        .filter_by_company(@company_filter)
@@ -29,8 +31,8 @@ class AlumniController < ApplicationController
                        .includes(:tags)
 
     @names = searched.distinct.pluck(:name).compact_blank.sort
-    @companies = searched.distinct.pluck(:company).compact_blank.sort
-    @roles = searched.distinct.pluck(:role).compact_blank.sort
+    @companies = filter_options(searched, "company")
+    @roles = filter_options(searched, "role")
 
     respond_to do |format|
       format.html
@@ -131,8 +133,26 @@ class AlumniController < ApplicationController
 
     # T5-26: Executives see every user-defined field; members see only the ones
     # marked visible to them.
+    # T5-24: The directory shows each audience its own columns. Executives
+    # reveal the rest of a record under Details.
     def load_field_definitions
-      @field_definitions = FieldDefinition.visible_to(signed_in?)
+      @field_definitions = if action_name == "index"
+        FieldDefinition.directory_for(signed_in?)
+      else
+        FieldDefinition.visible_to(signed_in?)
+      end
+    end
+
+    # T5-24: Built-in columns left out of the table on this page.
+    def load_hidden_columns
+      @hidden_columns = action_name == "index" && signed_in? ? HiddenField.keys_for("executive") : restricted_fields
+    end
+
+    # T5-24: Autocomplete values, which would expose a restricted field's data.
+    def filter_options(alumni, field)
+      return [] if restricted_fields.include?(field)
+
+      alumni.distinct.pluck(field).compact_blank.sort
     end
 
     # Only allow a list of trusted parameters through.

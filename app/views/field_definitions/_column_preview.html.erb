@@ -1,0 +1,58 @@
+<%# T5-24: Choose each audience's directory columns on a preview of real records. %>
+<% columns = directory_preview_columns(@field_definitions, @hidden_keys) %>
+
+<%= form_with url: directory_columns_path, method: :patch, class: "column-preview-form",
+      data: { controller: "column-preview" } do |form| %>
+  <h2>Directory columns</h2>
+  <p>
+    Choose the columns members and executives each see in the directory. A column
+    hidden from members is private: they cannot see it anywhere. Executives can
+    always open every field under Details.
+  </p>
+
+  <%# Sent even when every box is unchecked, so clearing a set still saves. %>
+  <% HiddenField::AUDIENCES.each do |audience| %>
+    <%= hidden_field_tag "#{audience}[built_in][]", "", id: nil %>
+    <%= hidden_field_tag "#{audience}[custom][]", "", id: nil %>
+  <% end %>
+
+  <%= label_tag :columns_for, "Columns for" %>
+  <%= select_tag :columns_for, options_for_select([ [ "Members", "member" ], [ "Executives", "executive" ] ]),
+        data: { column_preview_target: "audience", action: "column-preview#render" } %>
+
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Directory preview">
+    <table class="alumni-table column-preview preview-member" data-column-preview-target="table">
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <% columns.each do |column| %>
+            <th scope="col" data-column="<%= column.id %>" class="<%= "is-hidden" if column.hidden["member"] %>">
+              <% HiddenField::AUDIENCES.each do |audience| %>
+                <%= tag.label hidden: audience != "member" do %>
+                  <%= check_box_tag "#{audience}[#{column.kind}][]", column.key, !column.hidden[audience],
+                        id: "#{audience}_#{column.id}",
+                        data: { column: column.id, audience: audience, action: "column-preview#render" } %>
+                  <%= column.label %>
+                <% end %>
+              <% end %>
+            </th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @preview_alumni.each do |alumnus| %>
+          <tr>
+            <td><%= alumnus.name %></td>
+            <% columns.each do |column| %>
+              <td data-column="<%= column.id %>" class="<%= "is-hidden" if column.hidden["member"] %>">
+                <span class="preview-value"><%= preview_value(alumnus, column) %></span>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <%= form.submit "Save columns" %>
+<% end %>

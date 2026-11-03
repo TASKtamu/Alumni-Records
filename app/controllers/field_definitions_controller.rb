@@ -7,6 +7,9 @@ class FieldDefinitionsController < ApplicationController
 
   def index
     @field_definitions = FieldDefinition.ordered
+    # T5-24: For the directory preview.
+    @hidden_keys = HiddenField::AUDIENCES.index_with { |audience| HiddenField.keys_for(audience) }
+    @preview_alumni = Alumnus.sorted_by("name").includes(:tags).limit(5)
   end
 
   def new
