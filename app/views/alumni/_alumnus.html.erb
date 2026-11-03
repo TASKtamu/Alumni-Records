@@ -1,7 +1,7 @@
 <tr id="<%= dom_id alumnus %>">
   <%# T5-25: Selecting a name opens the record in the sidebar. %>
   <td><%= link_to alumnus.name, alumnus_path(alumnus), data: { turbo_frame: "alumnus_sidebar" } %></td>
-  <td><%= alumnus.email %></td>
+  <td><%= alumnus.email.presence || tag.span("N/A", class: "not-available") %></td>
   <td>
     <% if alumnus.linkedin_url.blank? %>
       <span class="not-available">N/A</span>
@@ -38,7 +38,7 @@
     <% end %>
   </td>
 
-  <td><%= alumnus.years_involved %></td>
+  <td><%= alumnus.years_involved.presence || tag.span("N/A", class: "not-available") %></td>
 
   <%# T5-26: Values for user-defined fields, in the same order as the headings. %>
   <% @field_definitions.each do |field| %>

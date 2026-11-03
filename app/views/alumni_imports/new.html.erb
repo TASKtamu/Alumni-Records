@@ -1,0 +1,26 @@
+<% content_for :title, "Import alumni CSV | TASK" %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<h1>Import alumni CSV</h1>
+<p><strong>1. Choose file</strong> &rarr; 2. Check columns &rarr; 3. Review and import</p>
+<% if @errors.present? %>
+  <div class="validation-errors" role="alert"><ul><% @errors.each do |error| %><li><%= error %></li><% end %></ul></div>
+<% end %>
+<p>Choose a CSV file and we will help match its columns to the alumni directory. You can check everything before anything is saved.</p>
+<ul class="import-intro-list">
+  <li>New alumni need a name. All other details are optional.</li>
+  <li>People without email can still be added, but you will review them separately.</li>
+  <li>Extra columns such as Phone Number can become new private fields automatically.</li>
+</ul>
+<%= form_with url: alumni_import_path, multipart: true, data: { turbo: false }, class: "alumni-form" do |form| %>
+  <div>
+    <%= form.label :file, "CSV file" %>
+    <%= form.file_field :file, accept: ".csv,text/csv", required: true %>
+  </div>
+  <%= form.submit "Continue" %>
+<% end %>
+<details class="import-file-requirements">
+  <summary>File requirements</summary>
+  <p>Use a CSV file with column names in the first row and no more than 500 people. If the file cannot be read, we will explain what needs to be fixed.</p>
+  <p>For security, an unfinished import expires after 20 minutes.</p>
+</details>
+<p><%= link_to "Cancel", alumni_path %> | <%= link_to "Import help", executive_help_path(anchor: "import-csv") %></p>

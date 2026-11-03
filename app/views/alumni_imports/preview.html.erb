@@ -1,0 +1,123 @@
+<% content_for :title, "Review your import | TASK" %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<div class="import-review" data-controller="import-review" data-action="change->import-review#choicesChanged pageshow@window->import-review#restoreChoices">
+  <h1>Review your import</h1>
+  <p>1. Choose file &rarr; 2. Check columns &rarr; <strong>3. Review and import</strong></p>
+  <p>Choose what to do with each person. Nothing is saved until you confirm below.</p>
+  <% errors = Array(@errors) + @review.errors %>
+  <% if errors.any? %>
+    <div class="validation-errors" role="alert"><ul><% errors.each do |error| %><li><%= error %></li><% end %></ul></div>
+  <% end %>
+  <% if @review_notice %><p class="import-pending" role="status"><%= @review_notice %></p><% end %>
+  <div class="import-summary" data-import-review-target="summary">
+    <span><strong><%= @review.counts.fetch("create", 0) %></strong> to add</span>
+    <span><strong><%= @review.counts.fetch("append", 0) + @review.counts.fetch("overwrite", 0) %></strong> to update</span>
+    <span><strong><%= @review.counts.fetch("skip", 0) %></strong> left alone</span>
+  </div>
+  <p class="import-hint">People whose details already match will be counted as up to date after import.</p>
+
+  <% existing = @review.entries.select(&:record) %>
+  <% new_people = @review.entries.reject { |entry| entry.record || entry.missing_email? } %>
+  <% without_email = @review.entries.select(&:missing_email?) %>
+  <%# This form posts to preview or confirm via formaction, so its CSRF token must support both URLs. %>
+  <%= form_with url: preview_alumni_import_path, authenticity_token: form_authenticity_token, data: { turbo: false, import_review_target: "choices" }, id: "review-choices" do %>
+    <%= hidden_field_tag :import_token, @import_token %>
+    <%= hidden_field_tag :review_choices_submitted, "1" %>
+    <% [["Already in your directory", existing, :existing], ["New people", new_people, :new], ["People without email", without_email, :missing]].each do |heading, entries, group| %>
+      <% next if entries.empty? %>
+      <section class="import-review-section" aria-labelledby="import-<%= group %>-heading">
+        <h2 id="import-<%= group %>-heading"><%= heading %> (<%= entries.size %>)</h2>
+        <% if group == :existing %>
+          <p>These people have the same email as someone in your directory.</p>
+          <fieldset class="import-match-choices">
+            <legend>Choose for this group</legend>
+            <div class="import-choice-list">
+              <% AlumniCsvImport::DUPLICATE_CHOICES.each do |label, action| %>
+                <label class="import-choice" for="match-<%= action %>">
+                  <%= radio_button_tag "decisions[duplicates]", action, @import.decisions["duplicates"] == action, id: "match-#{action}", data: { choice_label: label } %>
+                  <span><strong><%= label %></strong><span><%= import_action_explanation(action) %></span></span>
+                </label>
+              <% end %>
+            </div>
+            <p class="import-hint">You can choose differently for any person below.</p>
+          </fieldset>
+          <p class="import-example"><strong>Example:</strong> If the directory says Company = Acme and your CSV says NewCo, <strong>Fill empty fields</strong> keeps Acme. <strong>Use CSV values</strong> changes it to NewCo. Both keep existing details when the CSV cell is blank.</p>
+        <% elsif group == :new %>
+          <p>No one in your directory has these email addresses. Add these people, or choose Don't add for anyone you want to leave out.</p>
+        <% else %>
+          <p>Without an email, we cannot check whether someone is already in your directory.</p>
+          <div class="import-email-choice">
+            <%= check_box_tag "decisions[without_email]", "1", @import.decisions["without_email"] %>
+            <%= label_tag "decisions_without_email", "Add these people as new alumni" %>
+            <p>These people are left out unless you check this box. They will be added as new records, even if their names already exist. Importing them again may create duplicates.</p>
+          </div>
+        <% end %>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="<%= heading %>">
+          <table class="alumni-table import-people">
+            <thead><tr><th scope="col">Person</th><th scope="col">What to do</th><th scope="col">Details</th></tr></thead>
+            <tbody>
+              <% entries.each do |entry| %>
+                <% name = entry.record&.name || entry.attributes["name"].presence || "(name missing)" %>
+                <tr>
+                  <td><strong><%= name %></strong><br><%= entry.attributes["email"].presence || "No email provided" %><small class="import-person-meta">CSV row <%= entry.number %></small></td>
+                  <td class="import-person-choice">
+                    <span class="import-mobile-label" aria-hidden="true">What to do</span>
+                    <% if group == :missing %>
+                      <span data-import-review-target="missingAction"><%= import_action_label(entry.action, existing: false) %></span>
+                    <% else %>
+                      <% options = entry.record ? [["#{import_action_label(@import.decisions['duplicates'])} (group choice)", ""]] + AlumniCsvImport::DUPLICATE_CHOICES.to_a : [["Add as new", "create"], ["Don't add", "skip"]] %>
+                      <%= select_tag "decisions[rows][#{entry.number}]", options_for_select(options, @import.decisions["rows"][entry.number.to_s]), aria: { label: "What to do with #{name} (CSV row #{entry.number})" }, data: { import_review_target: entry.record ? "rowChoice" : nil } %>
+                    <% end %>
+                  </td>
+                  <td>
+                    <details>
+                      <summary><%= entry.record ? "Compare changes" : "View CSV details" %></summary>
+                      <% if entry.record %><p class="import-hint" data-import-review-target="comparisonNote">After import is based on your last updated preview.</p><% end %>
+                      <table class="import-comparison">
+                        <thead><tr><th scope="col">Field</th><% if entry.record %><th scope="col">Currently in directory</th><% end %><th scope="col">From your CSV</th><% if entry.record %><th scope="col">After import</th><% end %></tr></thead>
+                        <tbody>
+                          <% import_comparison_rows(entry).each do |label, saved, incoming, after| %>
+                            <tr>
+                              <th scope="row"><%= label %></th>
+                              <% if entry.record %><td><%= saved.presence || "Empty" %></td><% end %>
+                              <td><%= incoming.presence || (entry.record ? "Blank — keeps existing value" : "Not provided") %></td>
+                              <% if entry.record %><td><strong><%= after.presence || "Empty" %></strong></td><% end %>
+                            </tr>
+                          <% end %>
+                        </tbody>
+                      </table>
+                    </details>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    <% end %>
+  <% end %>
+
+  <% if @import.ignored_headers.any? || @import.proposed_fields.any? %>
+    <details class="import-extra-details">
+      <summary>Extra and ignored columns</summary>
+      <% if @import.ignored_headers.any? %><p>Ignored columns: <%= @import.ignored_headers.join(", ") %>.</p><% end %>
+      <% if @import.proposed_fields.any? %><p>New private fields: <%= @import.proposed_fields.map(&:label).join(", ") %>. Only fields used by an included person will be created.</p><% end %>
+    </details>
+  <% end %>
+  <p class="import-pending" data-import-review-target="pending" role="status" hidden>Your choices changed. Select <strong>Update preview</strong> to check the totals and comparisons before importing.</p>
+  <p id="import-actions-help">Changed a choice? Select <strong>Update preview</strong> first. When everything looks right, confirm to finish.</p>
+  <div class="import-actions" role="group" aria-label="Import review actions" aria-describedby="import-actions-help">
+    <div class="import-actions__group">
+      <%= button_to mapping_alumni_import_path, params: { import_token: @import_token }, class: "import-button import-button--back", data: { turbo: false } do %>
+        <span aria-hidden="true">&larr;</span> Back to columns
+      <% end %>
+      <%= button_to "Cancel import", cancel_alumni_import_path, params: { import_token: @import_token }, class: "import-button import-button--cancel", data: { turbo: false } %>
+    </div>
+    <div class="import-actions__group import-actions__group--primary">
+      <%= button_tag "Update preview", type: "submit", form: "review-choices", class: "import-button import-button--refresh" %>
+      <% if @review.errors.empty? %>
+        <%= button_tag @review.entries.all? { |entry| entry.action == "skip" } ? "Finish without changes" : "Import now", type: "submit", form: "review-choices", formaction: confirm_alumni_import_path, class: "import-button import-button--confirm", aria: { describedby: "import-actions-help" }, data: { import_review_target: "confirm" } %>
+      <% end %>
+    </div>
+  </div>
+</div>

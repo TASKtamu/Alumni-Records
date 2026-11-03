@@ -84,7 +84,7 @@ RSpec.describe "TASK branding (T5-22 / U6)", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect_shared_branding
       errors = document.css("main .validation-errors[role='alert'] li")
-      expect(errors.map(&:text)).to include("Name can't be blank", "Email can't be blank")
+      expect(errors.map(&:text)).to eq([ "Name can't be blank" ])
     end
   end
 
