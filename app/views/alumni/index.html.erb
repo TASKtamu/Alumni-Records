@@ -86,4 +86,13 @@
   | <%= link_to "Import CSV", new_alumni_import_path %>
   | <%= link_to "Manage Tags", tags_path %>
   | <%= link_to "Manage Fields", field_definitions_path %>
+  | <%= link_to "Export XLSX",
+    export_alumni_path(
+      q: @query,
+      sort: @sort,
+      name: @name_filter,
+      company: @company_filter,
+      role: @role_filter,
+      tag_id: @tag_filter
+    ) %>
 <% end %>

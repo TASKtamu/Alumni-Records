@@ -1,7 +1,11 @@
+require "caxlsx"
+
 class AlumniController < ApplicationController
   before_action :set_alumnus, only: %i[ show edit update destroy ]
   # T5-13: Only signed-in TASK executives may create, change, or remove records.
-  before_action :require_sign_in, only: %i[ new create edit update destroy ]
+  before_action :require_sign_in, only: %i[ new create edit update destroy export ]
+  # T5-21: Authorization for XLSX downloads.
+  before_action :require_xlsx_sign_in, only: :index
   before_action :load_tags, only: %i[ index new create edit update ]
   # T5-26: User-defined fields shown on the form and the record page.
   before_action :load_field_definitions, only: %i[ index show new create edit update ]
@@ -29,6 +33,28 @@ class AlumniController < ApplicationController
     @names = searched.distinct.pluck(:name).compact_blank.sort
     @companies = filter_options(searched, "company")
     @roles = filter_options(searched, "role")
+
+    respond_to do |format|
+      format.html
+      format.xlsx do
+        columns = Array(params[:columns]) & exportable_columns
+
+        if columns.empty?
+          redirect_to export_alumni_path,
+                      alert: "Please select at least one field."
+        else
+          send_data generate_xlsx(@alumni, columns),
+                    filename: "task-alumni-#{Date.current}.xlsx",
+                    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    disposition: "attachment"
+        end
+      end
+    end
+  end
+
+  # GET /alumni/export
+  def export
+    @custom_fields = FieldDefinition.ordered
   end
 
   # GET /alumni/1 or /alumni/1.json
@@ -91,6 +117,10 @@ class AlumniController < ApplicationController
   end
 
   private
+    # T5-21: Only signed-in executives may download XLSX files.
+    def require_xlsx_sign_in
+      require_sign_in if request.format.xlsx?
+    end
     # Use callbacks to share common setup or constraints between actions.
     def set_alumnus
       @alumnus = Alumnus.find(params.expect(:id))
@@ -151,5 +181,108 @@ class AlumniController < ApplicationController
     # and so unknown keys are dropped there in one place.
     def custom_data_params
       alumnus_params[:custom_data] || {}
+    end
+
+    def exportable_columns
+      %w[name email linkedin_url company role years_involved tags] +
+        FieldDefinition.ordered.pluck(:key).map { |key| "custom:#{key}" }
+    end
+
+    def generate_xlsx(alumni, columns)
+      fields = FieldDefinition.ordered.index_by { |field| "custom:#{field.key}" }
+
+      headers = {
+        "name" => "Name",
+        "email" => "Email",
+        "linkedin_url" => "LinkedIn",
+        "company" => "Company",
+        "role" => "Role",
+        "years_involved" => "Years Involved",
+        "tags" => "Tags"
+      }
+
+      package = Axlsx::Package.new
+      styles = package.workbook.styles
+
+      # TASK branding for exported spreadsheets.
+      header_style = styles.add_style(
+        bg_color: "05347E",
+        fg_color: "FFFFFF",
+        font_name: "League Spartan",
+        b: true,
+        sz: 12,
+        alignment: { vertical: :center }
+      )
+
+      regular_style = styles.add_style(
+        bg_color: "FFFFFF",
+        fg_color: "363D46",
+        font_name: "Montserrat",
+        sz: 11,
+        border: {
+          style: :thin,
+          color: "D0D0D0"
+        }
+      )
+
+      alternate_style = styles.add_style(
+        bg_color: "EAF7EF",
+        fg_color: "363D46",
+        font_name: "Montserrat",
+        sz: 11,
+        border: {
+          style: :thin,
+          color: "D0D0D0"
+        }
+      )
+
+      package.workbook.add_worksheet(name: "Alumni Records") do |sheet|
+        sheet.add_row columns.map { |column| headers[column] || fields[column].label },
+              style: header_style,
+              height: 30
+
+        alumni.each_with_index do |alumnus, index|
+          values = columns.map do |column|
+            if column == "tags"
+              alumnus.tags.map(&:name).join(", ")
+            elsif fields.key?(column)
+              alumnus.custom_value(fields[column].key)
+            else
+              alumnus.public_send(column)
+            end
+          end
+
+          row_style = index.even? ? regular_style : alternate_style
+
+          sheet.add_row values,
+                        types: :string,
+                        style: row_style,
+                        height: 24,
+                        escape_formulas: true
+        end
+
+        # Size each column based on its longest value.
+        widths = columns.each_index.map do |index|
+          longest = sheet.rows.map do |row|
+            row.cells[index]&.value.to_s.length
+          end.max || 0
+
+          header_length = sheet.rows.first.cells[index].value.to_s.length
+
+          [ longest * 0.9 + 1, header_length + 2 ].max
+        end
+
+        sheet.column_widths(*widths)
+
+        # Keep the header visible when scrolling.
+        sheet.sheet_view.pane do |pane|
+          pane.state = :frozen
+          pane.y_split = 1
+          pane.top_left_cell = "A2"
+          pane.active_pane = :bottom_left
+        end
+      end
+
+      package.to_stream.read
     end
 end

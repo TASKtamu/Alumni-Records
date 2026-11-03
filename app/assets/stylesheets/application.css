@@ -601,4 +601,86 @@ textarea::placeholder {
   content: " (Details only)";
   font-size: 0.8rem;
   font-style: italic;
+
+.note-meta form {
+  display: inline;
+}
+
+/* Styled like the Edit link beside it rather than as a full button. */
+.note-delete,
+.note-delete:hover,
+.note-delete:focus-visible {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--task-blue);
+  font-weight: normal;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* T5-21: XLSX export field selection */
+.export-page {
+  max-width: 750px;
+  margin: 2rem 0;
+}
+
+.export-page h1 {
+  color: var(--task-blue);
+}
+
+.export-intro {
+  margin-bottom: 1.5rem;
+}
+
+.export-fields {
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
+  background: #f5f5f5;
+  border: 1px solid var(--task-gray);
+  border-radius: 6px;
+}
+
+.export-fields legend {
+  color: var(--task-blue);
+  font-weight: bold;
+  padding: 0 0.5rem;
+}
+
+.export-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.export-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.export-option label {
+  cursor: pointer;
+}
+
+.export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.export-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.export-selection-actions button {
+  padding: 8px 14px;
+  cursor: pointer;
 }
