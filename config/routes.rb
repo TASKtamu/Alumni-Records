@@ -6,6 +6,14 @@ Rails.application.routes.draw do
   get "help/executive-training", to: "help#executive_training", as: :executive_training_help
   get "help/member-training", to: "help#member_training", as: :member_training_help
 
+  # Import routes precede the alumni member route (:id).
+  get "alumni/import", to: "alumni_imports#new", as: :new_alumni_import
+  post "alumni/import", to: "alumni_imports#upload", as: :alumni_import
+  post "alumni/import/mapping", to: "alumni_imports#mapping", as: :mapping_alumni_import
+  post "alumni/import/preview", to: "alumni_imports#preview", as: :preview_alumni_import
+  post "alumni/import/confirm", to: "alumni_imports#confirm", as: :confirm_alumni_import
+  post "alumni/import/cancel", to: "alumni_imports#cancel", as: :cancel_alumni_import
+
   resources :alumni
 
   # T5-26: Executives define extra fields on the alumni record here.

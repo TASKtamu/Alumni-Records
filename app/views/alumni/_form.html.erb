@@ -12,7 +12,7 @@
   <% end %>
 
   <p class="required-note">
-    <span class="required">*</span> Required field
+    <span class="required">*</span> Only name is required. All other details are optional.
   </p>
 
   <div>
@@ -24,14 +24,14 @@
 
   <div>
     <%= form.label :email, style: "display: block" do %>
-      Email <span class="required">*</span>
+      Email
     <% end %>
     <%= form.email_field :email, placeholder: "ex: username@example.com" %>
   </div>
 
   <div>
     <%= form.label :linkedin_url, style: "display: block" do %>
-      LinkedIn <span class="required">*</span>
+      LinkedIn
     <% end %>
     <%= form.url_field :linkedin_url, placeholder: "ex: https://www.linkedin.com/in/username" %>
   </div>
@@ -48,7 +48,7 @@
 
   <div>
     <%= form.label :years_involved, style: "display: block" do %>
-      Years Involved <span class="required">*</span>
+      Years Involved
     <% end %>
     <%= form.text_field :years_involved, placeholder: "ex: 2018, 2019" %>
   </div>

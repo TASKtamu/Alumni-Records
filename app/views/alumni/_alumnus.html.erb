@@ -1,6 +1,6 @@
 <tr id="<%= dom_id alumnus %>">
   <td><%= alumnus.name %></td>
-  <td><%= alumnus.email %></td>
+  <td><%= alumnus.email.presence || tag.span("N/A", class: "not-available") %></td>
   <td>
     <% if alumnus.linkedin_url.blank? %>
       <span class="not-available">N/A</span>
@@ -37,7 +37,7 @@
     <% end %>
   </td>
 
-  <td><%= alumnus.years_involved %></td>
+  <td><%= alumnus.years_involved.presence || tag.span("N/A", class: "not-available") %></td>
 
   <%# T5-26: Values for user-defined fields, in the same order as the headings. %>
   <% @field_definitions.each do |field| %>
