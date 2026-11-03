@@ -1,0 +1,15 @@
+<%= form_with model: [ alumnus, note ], class: "note-form" do |form| %>
+  <% if note.errors.any? %>
+    <div class="validation-errors" role="alert">
+      <ul>
+        <% note.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form.label :body, note.persisted? ? "Edit note" : "Add a note" %>
+  <%= form.text_area :body, rows: 4, required: true %>
+  <%= form.submit "Save note" %>
+<% end %>

@@ -1,0 +1,5 @@
+<%# T5-25: Replaces the sidebar's contents while a note is edited or fails to save. %>
+<%= render layout: "alumni/sidebar", locals: { alumnus: @alumnus } do %>
+  <%= render "form", alumnus: @alumnus, note: @note %>
+  <%= link_to "Cancel", alumnus_path(@alumnus) %>
+<% end %>

@@ -29,10 +29,10 @@
   </div>
 
   <div>
-    <%= form.label :visibility, "Visible to", style: "display: block" %>
+    <%= form.label :visibility, "Members can see it", style: "display: block" %>
     <%= form.select :visibility, [
-          [ "Everyone", "member" ],
-          [ "Executives only", "executive_only" ]
+          [ "Yes", "member" ],
+          [ "No, executives only", "executive_only" ]
         ] %>
   </div>
 

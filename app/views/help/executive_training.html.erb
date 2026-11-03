@@ -18,6 +18,7 @@
     <ul>
       <li><a href="#preparation">Preparation</a></li>
       <li><a href="#record-practice">Record-Management Practice</a></li>
+      <li><a href="#import-practice">CSV Import Practice</a></li>
       <li><a href="#maintenance-practice">Maintenance Practice</a></li>
       <li><a href="#independent-practice">Independent Practice and Teach-Back</a></li>
     </ul>
@@ -51,8 +52,7 @@
       <li>
         Choose "New Alumnus". Prepare Name "TASK Training Practice", Email
         "training@example.com", LinkedIn "https://example.com/training", and
-        Years Involved "2025". These four fields are required; Company and Role
-        are optional.
+        Years Involved "2025". Only Name is required; all other fields are optional.
       </li>
       <li>
         Leave Name blank and submit. Expect a missing-field error and no saved
@@ -75,6 +75,21 @@
         removing records requires signing in again.
       </li>
     </ol>
+  </section>
+
+  <section id="import-practice" class="help-section">
+    <h2>CSV Import Practice</h2>
+    <p>In a local/test environment, save this fictional example as a UTF-8 CSV:</p>
+    <pre>First Name,Last Name,Year Joined,Year End,Linkedin,Phone Number
+Casey,Practice,2022,,,001-555-0100</pre>
+    <ol>
+      <li>Upload the CSV, check the suggested columns and the new private Phone Number field, then continue to Review. Find Casey under "People without email" and confirm the choice is "Don't add". Expand "View CSV details" to inspect the supplied information.</li>
+      <li>Choose Cancel and verify that neither an alumnus nor a Phone Number field was created.</li>
+      <li>Upload again, select "Add these people as new alumni", and choose "Update preview". Verify one person to add, then choose "Import now". Find Casey Practice and check the single known year and leading zeros in the phone number.</li>
+      <li>Explain why importing this email-less row again could create another record. For an email match, explain that "Leave unchanged" keeps the existing record, "Fill empty fields" adds missing details, and "Use CSV values" replaces supplied details. Blank CSV cells never erase existing values. Explain how "Compare changes" shows the result before importing.</li>
+      <li>Remove only the fictional practice record after verifying it, following the record deletion steps above.</li>
+    </ol>
+    <p><%= link_to "CSV import reference", executive_help_path(anchor: "import-csv") %></p>
   </section>
 
   <section id="maintenance-practice" class="help-section">

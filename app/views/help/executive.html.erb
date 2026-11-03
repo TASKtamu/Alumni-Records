@@ -14,6 +14,7 @@
     <h2>On This Page</h2>
     <ul>
       <li><a href="#manage-alumni">Managing Alumni Records</a></li>
+      <li><a href="#import-csv">Importing Alumni CSV</a></li>
       <li><a href="#deployment">Deploying Updates</a></li>
       <li><a href="#recovery">Backup and Recovery</a></li>
       <li><a href="#support">Support and Contact Information</a></li>
@@ -27,7 +28,7 @@
     <ol>
       <li>Sign in using the Admin Login button and an authorized TAMU Google account.</li>
       <li>Click "New Alumnus" on the Alumni Records page.</li>
-      <li>Enter the alumnus's information into the form.</li>
+      <li>Enter the alumnus's name (required). Email, LinkedIn, years involved, company, role, and custom values are optional.</li>
       <li>Submit the form to save the record.</li>
     </ol>
 
@@ -35,16 +36,16 @@
     <ol>
       <li>Find the alumnus using the search or filter features.</li>
       <li>Click "Edit" next to the appropriate record.</li>
-      <li>Update the necessary information.</li>
+      <li>Update the necessary information. Clearing an optional field removes its saved value.</li>
       <li>Save the changes.</li>
     </ol>
 
     <h3>Deleting an Alumni Record</h3>
     <ol>
       <li>Find the alumni record you want to remove using the search or filter features.</li>
-      <li>Click "Delete" next to the record in the Actions column.</li>
-      <li>Review the confirmation message.</li>
-      <li>Click "OK" to permanently delete the record, or "Cancel" to keep it.</li>
+      <li>Click "Delete" next to one record, or select multiple records and choose "Review deletion".</li>
+      <li>Review the record names and permanent-deletion warning.</li>
+      <li>Choose "Delete selected records" to confirm, or "Cancel" to keep every record.</li>
     </ol>
 
     <h3>Managing Tags</h3>
@@ -55,10 +56,46 @@
       <li>Use "Filter by tag" on the Alumni Records page to show only alumni with a tag.</li>
     </ol>
 
+    <h3>Choosing Directory Columns</h3>
+    <ol>
+      <li>Sign in and click "Manage Fields" on the Alumni Records page.</li>
+      <li>Under "Columns for", pick Members or Executives.</li>
+      <li>In the directory preview, uncheck any column that group should not see, then click "Save columns".</li>
+      <li>To see a field hidden from the directory, click "Details" next to the record while signed in.</li>
+    </ol>
+    <p>
+      Hiding a field keeps its data. Members cannot see, search, filter, or sort
+      by a field hidden from them. Executives can open every field under "Details".
+    </p>
+
+    <h3>Keeping Notes on an Alumni Record</h3>
+    <ol>
+      <li>Sign in and click "Details" next to an alumnus on the Alumni Records page to open the side panel.</li>
+      <li>Type in "Add a note" and click "Save note", or click "Edit" next to a saved note.</li>
+      <li>Click "Delete" next to a note and confirm to remove it.</li>
+      <li>Click the &times; at the top of the panel to collapse it and return to the directory.</li>
+    </ol>
+
     <p class="help-note">
       <strong>Note:</strong> Adding, updating, and deleting records requires signing in.
       Viewing and searching alumni records remain available without signing in.
     </p>
+  </section>
+
+  <section id="import-csv" class="help-section">
+    <h2>Importing Alumni CSV</h2>
+    <ol>
+      <li>Sign in, choose "Import CSV", and select a CSV containing up to 500 people.</li>
+      <li>On "Check your columns", review the suggested destination for each column. Only a name is required for a new person; email and other details are optional.</li>
+      <li>For an extra column such as Phone Number, choose "Add as a new private field" and check its name. Choose "Do not import this column" for information you do not need.</li>
+      <li>Under "Already in your directory", choose what to do with email matches: "Leave unchanged" keeps the existing record; "Fill empty fields" adds missing details; "Use CSV values" replaces details with nonblank values from your CSV. Blank or unmapped CSV cells always keep existing values. Use a person's "What to do" selector to choose differently for them.</li>
+      <li>Expand "Compare changes" to see "Currently in directory", "From your CSV", and "After import". Under "New people", choose "Add as new" or "Don't add" and expand "View CSV details" to inspect their information.</li>
+      <li>"People without email" default to "Don't add". Check "Add these people as new alumni" only when intended. They cannot update existing alumni, and reimporting them may create duplicates. Name, phone, and LinkedIn are not used to guess a match.</li>
+      <li>Correct invalid or repeated emails in the spreadsheet and upload again. Resolve ambiguous saved email matches before proceeding.</li>
+      <li>After changing choices, select "Update preview", check the totals and comparisons, then "Import now". If everyone is left alone, the final button says "Finish without changes". Back and Cancel save nothing.</li>
+    </ol>
+    <p>New private fields use the same field system as Manage Fields. They are created only when the import is confirmed and at least one included person has a value for them. No developer or database change is needed. A new record needs a name. An existing email match can receive a partial update without a name column.
+      Review again if saved records or fields have changed. A failed confirmation imports nothing. The result reports people added, updated, left alone, and already up to date.</p>
   </section>
 
   <section id="deployment" class="help-section">

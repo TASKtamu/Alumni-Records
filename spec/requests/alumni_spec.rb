@@ -59,7 +59,18 @@ RSpec.describe "GET /alumni", type: :request do
       expect(response.body).to include("Years Involved")
     end
 
-    it "provides an edit link for each alumni record" do
+    it "does not provide edit links to visitors who are signed out" do
+      get alumni_path
+      document = Nokogiri::HTML(response.body)
+
+      [ jane, john ].each do |alumnus|
+        row = document.at_css("#alumnus_#{alumnus.id}")
+        link = row.at_css("a[href='#{edit_alumnus_path(alumnus)}']")
+        expect(link).to be_nil
+      end
+    end
+
+    it "provides an edit link for each alumni record to signed-in executives" do
       sign_in_as_admin
       get alumni_path
       document = Nokogiri::HTML(response.body)
@@ -67,7 +78,7 @@ RSpec.describe "GET /alumni", type: :request do
       [ jane, john ].each do |alumnus|
         row = document.at_css("#alumnus_#{alumnus.id}")
         link = row.at_css("a[href='#{edit_alumnus_path(alumnus)}']")
-        expect(link).not_to be_nil
+        expect(link).to be_present
       end
     end
   end
@@ -89,6 +100,23 @@ end
 RSpec.describe "POST /alumni", type: :request do
   # T5-13: creating an alumnus now requires a signed-in TASK executive.
   before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
+
+  it "creates a name-only record and displays missing optional fields as N/A" do
+    expect { post alumni_path, params: { alumnus: { name: "Name Only" } } }.to change(Alumnus, :count).by(1)
+    expect(response).to redirect_to(alumni_path)
+    follow_redirect!
+    row = Nokogiri::HTML(response.body).at_css("#alumnus_#{Alumnus.last.id}")
+    expect(row.css(".not-available").map(&:text).count("N/A")).to eq(5)
+  end
+
+  it "marks only name as required on Add and Edit" do
+    record = Alumnus.create!(name: "Name Only")
+    [ new_alumnus_path, edit_alumnus_path(record) ].each do |path|
+      get path
+      labels = Nokogiri::HTML(response.body).css("label:has(.required)")
+      expect(labels.map { |label| label["for"] }).to eq([ "alumnus_name" ])
+    end
+  end
 
   context "with valid required information" do
     it "creates a new alumni record" do
@@ -352,6 +380,21 @@ RSpec.describe "PATCH /alumni/:id", type: :request do
 
   # T5-13: updating an alumnus now requires a signed-in TASK executive.
   before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
+
+  it "can clear all optional built-in and custom fields manually" do
+    FieldDefinition.create!(label: "Phone")
+    alumnus.update!(custom_data: { "phone" => "001" })
+    patch alumnus_path(alumnus), params: { alumnus: {
+      email: "", linkedin_url: "", years_involved: "", company: "", role: "", custom_data: { phone: "" }
+    } }
+    expect(response).to redirect_to(alumni_path)
+    expect(alumnus.reload.name).to eq("Jane Doe")
+    expect(alumnus.attributes.values_at("email", "linkedin_url", "years_involved", "company", "role")).to all(eq(""))
+    expect(alumnus.custom_data).to eq({})
+    patch alumnus_path(alumnus), params: { alumnus: { name: "Updated Name Only" } }
+    expect(response).to redirect_to(alumni_path)
+    expect(alumnus.reload.name).to eq("Updated Name Only")
+  end
 
   context "with valid information" do
     it "updates the alumni record and preserves unchanged fields" do

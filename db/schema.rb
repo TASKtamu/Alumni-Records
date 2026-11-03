@@ -41,8 +41,25 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_03_000433) do
     t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "shown_to_executives", default: true, null: false
     t.index ["key"], name: "index_field_definitions_on_key", unique: true
     t.index ["position"], name: "index_field_definitions_on_position"
+  end
+
+  create_table "hidden_fields", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "audience", default: "member", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key", "audience"], name: "index_hidden_fields_on_key_and_audience", unique: true
+  end
+
+  create_table "notes", force: :cascade do |t|
+    t.bigint "alumnus_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["alumnus_id"], name: "index_notes_on_alumnus_id"
   end
 
   create_table "taggings", force: :cascade do |t|
@@ -72,6 +89,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_03_000433) do
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
   end
 
+  add_foreign_key "notes", "alumni"
   add_foreign_key "taggings", "alumni"
   add_foreign_key "taggings", "tags"
 end

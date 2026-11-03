@@ -1,0 +1,23 @@
+<dl class="alumnus-details">
+  <% alumnus_panel_details(alumnus, @field_definitions).each do |label, value| %>
+    <dt><%= label %></dt>
+    <dd><%= value %></dd>
+  <% end %>
+</dl>
+
+<%# T5-25: Notes are for executives only, and the directory is open to every member. %>
+<% if signed_in? %>
+  <section aria-label="Notes">
+    <h3>Notes</h3>
+
+    <%= render "notes/form", alumnus: alumnus, note: Note.new %>
+
+    <% if alumnus.notes.any? %>
+      <ul class="note-list">
+        <%= render alumnus.notes %>
+      </ul>
+    <% else %>
+      <p class="not-available">No notes yet.</p>
+    <% end %>
+  </section>
+<% end %>

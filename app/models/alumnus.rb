@@ -3,6 +3,9 @@ class Alumnus < ApplicationRecord
   has_many :taggings, dependent: :destroy
   has_many :tags, -> { alphabetical }, through: :taggings
 
+  # T5-25: Notes shown in the alumnus sidebar.
+  has_many :notes, -> { newest_first }, dependent: :destroy, inverse_of: :alumnus
+
   # T5-13: Tag names typed on the form (a list or a comma-separated string).
   # Each is attached after the record saves, creating the tag if it is new.
   attr_accessor :new_tag_names
@@ -29,16 +32,20 @@ class Alumnus < ApplicationRecord
     custom_data[key.to_s]
   end
 
+  SEARCHABLE_COLUMNS = %w[name email company role].freeze
+
   # T5-5: Case-insensitive search across the fields a TASK member would use to
   # recognize an alumnus. A blank query returns every record so the directory
-  # is shown unfiltered.
-  scope :search, ->(query) {
+  # is shown unfiltered. T5-24: Columns in excluding are not searched, so a query
+  # cannot be used to test what a restricted field contains.
+  scope :search, ->(query, excluding: []) {
     next all if query.blank?
 
     pattern = "%#{query.strip}%"
     where(
-      "name ILIKE :q OR email ILIKE :q OR company ILIKE :q OR role ILIKE :q",
-      q: pattern
+      (SEARCHABLE_COLUMNS - excluding)
+        .map { |column| arel_table[column].matches(pattern) }
+        .reduce(:or)
     )
   }
 

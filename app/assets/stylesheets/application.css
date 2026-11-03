@@ -480,3 +480,231 @@ textarea::placeholder {
   flex: 1 1 14rem;
   min-width: 0;
 }
+
+/* T5-25: Slides over the directory rather than taking space from the table. */
+.alumnus-sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  width: min(24rem, 100%);
+  height: 100%;
+  padding: 1rem 1.25rem 4rem; /* Clears the fixed Help button. */
+  overflow-y: auto;
+  background: #fff;
+  border-left: 2px solid var(--task-dark-green);
+  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.15);
+}
+
+.alumnus-sidebar-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.alumnus-sidebar-header h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.alumnus-sidebar-close {
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--task-blue);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.alumnus-details dt {
+  margin-top: 0.5rem;
+  color: var(--task-blue);
+  font-weight: bold;
+}
+
+.alumnus-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.note-form label {
+  display: block;
+}
+
+.note-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.note-list {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  padding: 0.5rem 0;
+  border-top: 1px solid #ddd;
+}
+
+.note p {
+  margin: 0;
+}
+
+.note-body {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.note-meta {
+  color: #555;
+  font-size: 0.8rem;
+}
+
+/* T5-24: Directory preview on Manage Fields. A hidden column stays in the
+   preview so it can be switched back on. */
+.column-preview th label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.column-preview th label[hidden] {
+  display: none;
+}
+
+.column-preview th input {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+}
+
+.column-preview .is-hidden {
+  background: #f3f3f3;
+  color: #777;
+}
+
+.column-preview.preview-member td.is-hidden .preview-value {
+  display: none;
+}
+
+.column-preview.preview-member td.is-hidden::after {
+  content: "Hidden";
+  font-style: italic;
+}
+
+.column-preview:not(.preview-member) td.is-hidden::after {
+  content: " (Details only)";
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.note-meta form {
+  display: inline;
+}
+
+/* Styled like the Edit link beside it rather than as a full button. */
+.note-delete,
+.note-delete:hover,
+.note-delete:focus-visible {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--task-blue);
+  font-weight: normal;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* T5-21: XLSX export field selection */
+.export-page {
+  max-width: 750px;
+  margin: 2rem 0;
+}
+
+.export-page h1 {
+  color: var(--task-blue);
+}
+
+.export-intro {
+  margin-bottom: 1.5rem;
+}
+
+.export-fields {
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
+  background: #f5f5f5;
+  border: 1px solid var(--task-gray);
+  border-radius: 6px;
+}
+
+.export-fields legend {
+  color: var(--task-blue);
+  font-weight: bold;
+  padding: 0 0.5rem;
+}
+
+.export-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.export-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.export-option label {
+  cursor: pointer;
+}
+
+.export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.export-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.export-selection-actions button {
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.bulk-delete-form,
+.bulk-delete-confirmation {
+  margin-top: 1rem;
+}
+
+.bulk-selection-cell,
+.bulk-selection-heading {
+  text-align: center;
+}
+
+.bulk-delete-confirmation {
+  max-width: 42rem;
+  padding: 1.5rem;
+  border: 1px solid #ddd;
+  border-radius: 0.5rem;
+}
+
+.bulk-delete-confirmation form {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}

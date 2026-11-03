@@ -1,43 +1,58 @@
 <tr id="<%= dom_id alumnus %>">
-  <td><%= alumnus.name %></td>
-  <td><%= alumnus.email %></td>
-  <td>
-    <% if alumnus.linkedin_url.blank? %>
-      <span class="not-available">N/A</span>
-    <% elsif (destination = linkedin_profile_url(alumnus.linkedin_url)) %>
-      <%= link_to alumnus.linkedin_url, destination, target: "_blank", rel: "noopener noreferrer",
-            aria: { label: "#{alumnus.name}'s LinkedIn profile (opens in a new tab)" } %>
-    <% else %>
-      <%= alumnus.linkedin_url %>
-    <% end %>
-  </td>
-  <td>
-    <% if alumnus.company.present? %>
-      <%= alumnus.company %>
-    <% else %>
-      <span class="not-available">N/A</span>
-    <% end %>
-  </td>
+  <%# T5-25: Selecting a name opens the record in the sidebar. %>
+  <td><%= link_to alumnus.name, alumnus_path(alumnus), data: { turbo_frame: "alumnus_sidebar" } %></td>
+  <% if column?("email") %>
+    <td><%= alumnus.email.presence || tag.span("N/A", class: "not-available") %></td>
+  <% end %>
 
-  <td>
-    <% if alumnus.role.present? %>
-      <%= alumnus.role %>
-    <% else %>
-      <span class="not-available">N/A</span>
-    <% end %>
-  </td>
-
-  <td>
-    <% if alumnus.tags.any? %>
-      <% alumnus.tags.each do |tag| %>
-        <span class="tag-chip"><%= tag.name %></span>
+  <% if column?("linkedin_url") %>
+    <td>
+      <% if alumnus.linkedin_url.blank? %>
+        <span class="not-available">N/A</span>
+      <% elsif (destination = linkedin_profile_url(alumnus.linkedin_url)) %>
+        <%= link_to alumnus.linkedin_url, destination, target: "_blank", rel: "noopener noreferrer",
+              aria: { label: "#{alumnus.name}'s LinkedIn profile (opens in a new tab)" } %>
+      <% else %>
+        <%= alumnus.linkedin_url %>
       <% end %>
-    <% else %>
-      <span class="not-available">None</span>
-    <% end %>
-  </td>
+    </td>
+  <% end %>
 
-  <td><%= alumnus.years_involved %></td>
+  <% if column?("company") %>
+    <td>
+      <% if alumnus.company.present? %>
+        <%= alumnus.company %>
+      <% else %>
+        <span class="not-available">N/A</span>
+      <% end %>
+    </td>
+  <% end %>
+
+  <% if column?("role") %>
+    <td>
+      <% if alumnus.role.present? %>
+        <%= alumnus.role %>
+      <% else %>
+        <span class="not-available">N/A</span>
+      <% end %>
+    </td>
+  <% end %>
+
+  <% if column?("tags") %>
+    <td>
+      <% if alumnus.tags.any? %>
+        <% alumnus.tags.each do |tag| %>
+          <span class="tag-chip"><%= tag.name %></span>
+        <% end %>
+      <% else %>
+        <span class="not-available">None</span>
+      <% end %>
+    </td>
+  <% end %>
+
+  <% if column?("years_involved") %>
+    <td><%= alumnus.years_involved.presence || tag.span("N/A", class: "not-available") %></td>
+  <% end %>
 
   <%# T5-26: Values for user-defined fields, in the same order as the headings. %>
   <% @field_definitions.each do |field| %>
@@ -52,10 +67,18 @@
 
   <% if admin? %>
     <td class="alumni-actions">
+      <%# T5-25: The name can scroll out of view; this column stays on screen. %>
+      <%= link_to "Details", alumnus_path(alumnus), data: { turbo_frame: "alumnus_sidebar" },
+            aria: { label: "Details for #{alumnus.name}" } %>
       <%= link_to "Edit", edit_alumnus_path(alumnus) %>
       <%= button_to "Delete", alumnus_path(alumnus), method: :delete,
             aria: { label: "Delete #{alumnus.name}" },
             data: { turbo_confirm: "Delete #{alumnus.name}? This action cannot be undone." } %>
+    </td>
+    <td class="bulk-selection-cell">
+      <%= check_box_tag "alumnus_ids[]", alumnus.id, false,
+            id: "select_alumnus_#{alumnus.id}", form: "bulk-delete-form",
+            aria: { label: "Select #{alumnus.name} for deletion" } %>
     </td>
   <% end %>
 </tr>

@@ -1,0 +1,41 @@
+<% content_for :title, "Check CSV columns | TASK" %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<h1>Check your columns</h1>
+<p>1. Choose file &rarr; <strong>2. Check columns</strong> &rarr; 3. Review and import</p>
+<% if @errors.present? %>
+  <div class="validation-errors" role="alert"><ul><% @errors.each do |error| %><li><%= error %></li><% end %></ul></div>
+<% end %>
+<p>We found <strong><%= pluralize(@import.source["rows"].size, "person") %></strong> and suggested where each column belongs. Check the suggestions, then continue.</p>
+<div class="import-mapping-note">
+  <strong>About extra columns</strong>
+  <p>If a column does not match an existing field, we suggest adding it as a new private field. It is created only after you finish the import and only when someone has a value in that column.</p>
+</div>
+<%= form_with url: preview_alumni_import_path, data: { turbo: false, controller: "import-mapping" } do %>
+  <%= hidden_field_tag :import_token, @import_token %>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Column mapping">
+    <table class="alumni-table import-mapping-table">
+      <thead><tr><th>Column in your file</th><th>Example</th><th>Save this information as</th><th>New field name</th></tr></thead>
+      <tbody>
+        <% @import.source["headers"].each_with_index do |header, index| %>
+          <% destination = @import.mapping.dig(index.to_s, "destination") %>
+          <tr class="<%= "import-mapping-row--new" if destination == "new" %>" data-import-mapping-target="row">
+            <td><%= header %></td>
+            <td><%= truncate(@import.source["rows"].find { |row| row["cells"][index].present? }&.dig("cells", index).to_s, length: 100) %></td>
+            <td><%= select_tag "mapping[#{index}][destination]", options_for_select(@import.destinations, destination), aria: { label: "Save #{header} as" }, data: { import_mapping_target: "destination", action: "import-mapping#update" } %></td>
+            <td>
+              <div class="import-new-field" data-import-mapping-target="newField" <%= "hidden" unless destination == "new" %>>
+                <%= label_tag "mapping_#{index}_label", "Name for this field", class: "import-mobile-label" %>
+                <%= text_field_tag "mapping[#{index}][label]", @import.mapping.dig(index.to_s, "label"), maxlength: 50, id: "mapping_#{index}_label", aria: { label: "Name for new field from #{header}" } %>
+                <small class="import-hint">Added as a private field</small>
+              </div>
+              <span class="import-not-applicable" data-import-mapping-target="notApplicable" <%= "hidden" if destination == "new" %>>&mdash;</span>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <%= submit_tag "Continue to review" %>
+<% end %>
+<p class="import-hint">Nothing has been saved yet.</p>
+<%= button_to "Cancel import", cancel_alumni_import_path, params: { import_token: @import_token }, data: { turbo: false } %>

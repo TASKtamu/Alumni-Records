@@ -1,0 +1,23 @@
+<% content_for :title, "Confirm Alumni Deletion | TASK" %>
+
+<section class="bulk-delete-confirmation" aria-labelledby="bulk-delete-title">
+  <h1 id="bulk-delete-title">Confirm deletion</h1>
+  <p class="flash-alert" role="alert">
+    You are about to permanently delete <%= pluralize(@selected_alumni.length, "alumni record") %>.
+    This action cannot be undone.
+  </p>
+
+  <ul>
+    <% @selected_alumni.each do |alumnus| %>
+      <li><%= alumnus.name %> (<%= alumnus.email %>)</li>
+    <% end %>
+  </ul>
+
+  <%= form_with url: bulk_destroy_alumni_path, method: :delete do %>
+    <% @selected_alumni.each do |alumnus| %>
+      <%= hidden_field_tag "alumnus_ids[]", alumnus.id %>
+    <% end %>
+    <%= submit_tag "Delete selected records", class: "admin-button" %>
+    <%= link_to "Cancel", alumni_path, class: "bulk-delete-cancel" %>
+  <% end %>
+</section>
