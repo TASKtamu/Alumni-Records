@@ -126,6 +126,35 @@ RSpec.describe "Alumni notes", type: :request do
     end
   end
 
+  describe "deleting notes" do
+    before { sign_in_as(email: "tasktamu@tamu.edu") }
+
+    let!(:note) { zoe.notes.create!(body: "Open to mentoring") }
+
+    it "offers a confirmed Delete button on each note" do
+      get alumnus_path(zoe)
+
+      button = page.at_css(".note form[action='#{alumnus_note_path(zoe, note)}'] button.note-delete")
+      expect(button["data-turbo-confirm"]).to be_present
+    end
+
+    it "deletes the note and returns to the record inside the frame" do
+      expect {
+        delete alumnus_note_path(zoe, note)
+      }.to change(Note, :count).by(-1)
+
+      expect(response).to redirect_to(alumnus_path(zoe))
+    end
+
+    it "does not delete a note through a different alumnus" do
+      expect {
+        delete alumnus_note_path(amy, note)
+      }.not_to change(Note, :count)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe "reopening a record (AC3, AC5)" do
     before { sign_in_as(email: "tasktamu@tamu.edu") }
 
@@ -184,6 +213,14 @@ RSpec.describe "Alumni notes", type: :request do
 
       expect(response).to redirect_to(alumni_path)
       expect(note.reload.body).to eq("Private to executives")
+    end
+
+    it "cannot delete a note" do
+      expect {
+        delete alumnus_note_path(zoe, note)
+      }.not_to change(Note, :count)
+
+      expect(response).to redirect_to(alumni_path)
     end
   end
 end

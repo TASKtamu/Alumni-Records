@@ -563,3 +563,21 @@ textarea::placeholder {
   color: #555;
   font-size: 0.8rem;
 }
+
+.note-meta form {
+  display: inline;
+}
+
+/* Styled like the Edit link beside it rather than as a full button. */
+.note-delete,
+.note-delete:hover,
+.note-delete:focus-visible {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--task-blue);
+  font-weight: normal;
+  text-decoration: underline;
+  cursor: pointer;
+}

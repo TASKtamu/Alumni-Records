@@ -1,9 +1,9 @@
-# T5-25: Adds and edits notes from the alumnus sidebar. Notes are found through
-# their alumnus so a note can only be reached under the record it belongs to.
+# T5-25: Adds, edits, and deletes notes from the alumnus sidebar. Notes are found
+# through their alumnus so a note can only be reached under the record it belongs to.
 class NotesController < ApplicationController
   before_action :require_sign_in
   before_action :set_alumnus
-  before_action :set_note, only: %i[ edit update ]
+  before_action :set_note, only: %i[ edit update destroy ]
 
   def create
     @note = @alumnus.notes.new(note_params)
@@ -25,6 +25,11 @@ class NotesController < ApplicationController
     else
       render :form, status: :unprocessable_content
     end
+  end
+
+  def destroy
+    @note.destroy!
+    redirect_to @alumnus, status: :see_other
   end
 
   private
