@@ -17,7 +17,7 @@ class ApplicationController < ActionController::Base
   # T5-24: Built-in fields this viewer may not read by any route. Every place
   # that reads, searches, filters, or sorts alumni data goes through this.
   def restricted_fields
-    @restricted_fields ||= signed_in? ? [] : HiddenField.keys
+    @restricted_fields ||= signed_in? ? [] : HiddenField.keys_for("member")
   end
 
   # T5-13: Guards the executive-only actions. Viewing, searching, sorting,

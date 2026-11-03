@@ -103,15 +103,19 @@ class AlumniController < ApplicationController
 
     # T5-26: Executives see every user-defined field; members see only the ones
     # marked visible to them.
-    # T5-24: The directory shows only selected fields, even to executives. They
-    # reveal the rest one record at a time.
+    # T5-24: The directory shows each audience its own columns. Executives
+    # reveal the rest of a record under Details.
     def load_field_definitions
-      @field_definitions = action_name == "index" ? FieldDefinition.directory : FieldDefinition.visible_to(signed_in?)
+      @field_definitions = if action_name == "index"
+        FieldDefinition.directory_for(signed_in?)
+      else
+        FieldDefinition.visible_to(signed_in?)
+      end
     end
 
     # T5-24: Built-in columns left out of the table on this page.
     def load_hidden_columns
-      @hidden_columns = action_name == "index" ? HiddenField.keys : restricted_fields
+      @hidden_columns = action_name == "index" && signed_in? ? HiddenField.keys_for("executive") : restricted_fields
     end
 
     # T5-24: Autocomplete values, which would expose a restricted field's data.

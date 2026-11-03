@@ -60,25 +60,25 @@ module AlumniHelper
     }
   end
 
-  # T5-24: One toggleable column in the Manage Fields preview. param is the
-  # checkbox name the directory columns form submits it under.
-  PreviewColumn = Data.define(:id, :param, :key, :label, :hidden)
+  # T5-24: One toggleable column in the Manage Fields preview. kind is
+  # "built_in" or "custom"; hidden says, per audience, whether it is left out.
+  PreviewColumn = Data.define(:id, :kind, :key, :label, :hidden)
 
   def directory_preview_columns(field_definitions, hidden_keys)
     built_in = HiddenField::BUILT_IN_FIELDS.map do |key, label|
-      PreviewColumn.new(id: "built_in_#{key}", param: "built_in[]", key: key, label: label,
-                        hidden: hidden_keys.include?(key))
+      hidden = HiddenField::AUDIENCES.to_h { |audience| [ audience, hidden_keys[audience].include?(key) ] }
+      PreviewColumn.new(id: "built_in_#{key}", kind: "built_in", key: key, label: label, hidden: hidden)
     end
     custom = field_definitions.map do |field|
-      PreviewColumn.new(id: "custom_#{field.key}", param: "custom[]", key: field.key, label: field.label,
-                        hidden: field.executive_only?)
+      hidden = { "member" => field.executive_only?, "executive" => !field.shown_to_executives? }
+      PreviewColumn.new(id: "custom_#{field.key}", kind: "custom", key: field.key, label: field.label, hidden: hidden)
     end
 
     built_in + custom
   end
 
   def preview_value(alumnus, column)
-    column.param == "custom[]" ? alumnus.custom_value(column.key) : built_in_values(alumnus)[column.key]
+    column.kind == "custom" ? alumnus.custom_value(column.key) : built_in_values(alumnus)[column.key]
   end
 
   # T5-24: Whether the table on this page includes a built-in column.

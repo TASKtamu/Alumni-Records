@@ -37,8 +37,12 @@ RSpec.describe "Restricted alumni fields", type: :request do
     page.css("tbody tr td:first-child").map { |cell| cell.text.strip }
   end
 
-  def hide(*keys)
-    keys.each { |key| HiddenField.create!(key: key) }
+  def hide(*keys, from: "member")
+    keys.each { |key| HiddenField.create!(key: key, audience: from) }
+  end
+
+  def headings
+    page.css("thead th").map { |th| th.text.strip }
   end
 
   def hide_all
@@ -52,30 +56,40 @@ RSpec.describe "Restricted alumni fields", type: :request do
   describe "choosing columns (AC1, AC7)" do
     before { sign_in_as(email: "tasktamu@tamu.edu") }
 
-    it "shows current settings in the Manage Fields preview" do
+    it "shows each audience's current settings in the Manage Fields preview" do
       hide("email")
+      hide("company", from: "executive")
 
       get field_definitions_path
 
-      expect(page.at_css("input[value='email']")["checked"]).to be_nil
-      expect(page.at_css("input[value='company']")["checked"]).not_to be_nil
+      expect(page.at_css("#member_built_in_email")["checked"]).to be_nil
+      expect(page.at_css("#member_built_in_company")["checked"]).not_to be_nil
+      expect(page.at_css("#executive_built_in_email")["checked"]).not_to be_nil
+      expect(page.at_css("#executive_built_in_company")["checked"]).to be_nil
     end
 
-    it "saves the selection and keeps it applied on reload" do
-      patch directory_columns_path, params: { built_in: %w[ company role ] }
+    it "saves separate columns for members and executives and keeps them on reload" do
+      patch directory_columns_path, params: {
+        member: { built_in: %w[ company role ] },
+        executive: { built_in: %w[ email company role ] }
+      }
 
       expect(response).to redirect_to(field_definitions_path)
       2.times do
         get alumni_path
-        expect(page.css("thead th").map { |th| th.text.strip }).to eq(%w[ Name Company Role Actions ])
+        expect(headings).to eq(%w[ Name Email Company Role Actions ])
       end
+
+      delete logout_path
+      get alumni_path
+      expect(headings).to eq(%w[ Name Company Role Actions ])
     end
 
     it "hides every optional column when nothing is checked" do
-      patch directory_columns_path
+      patch directory_columns_path, params: { member: { built_in: [ "" ] }, executive: { built_in: [ "" ] } }
 
       get alumni_path
-      expect(page.css("thead th").map { |th| th.text.strip }).to eq(%w[ Name Actions ])
+      expect(headings).to eq(%w[ Name Actions ])
     end
 
     it "previews records with hidden columns marked" do
@@ -94,8 +108,8 @@ RSpec.describe "Restricted alumni fields", type: :request do
 
       get field_definitions_path
 
-      box = page.at_css("table.column-preview input[name='custom[]'][value='#{field.key}']")
-      expect(box["checked"]).to be_nil
+      expect(page.at_css("#member_custom_#{field.key}")["checked"]).to be_nil
+      expect(page.at_css("#executive_custom_#{field.key}")["checked"]).not_to be_nil
     end
   end
 
@@ -108,20 +122,35 @@ RSpec.describe "Restricted alumni fields", type: :request do
       expect(page.css("#alumnus_#{zoe.id} td").size).to eq(page.css("thead th").size)
     end
 
-    it "hides the column from signed-in executives too" do
+    it "still shows a column hidden from members to executives" do
       sign_in_as(email: "tasktamu@tamu.edu")
       get alumni_path
 
-      expect(page.at_css("table").text).not_to include("Hidden Corp")
+      expect(page.at_css("table").text).to include("Hidden Corp")
     end
 
-    it "does not offer a hidden user-defined field as a column" do
+    it "takes a column out of the executives' table without hiding it from members" do
+      hide("role", from: "executive")
+
+      sign_in_as(email: "tasktamu@tamu.edu")
+      get alumni_path
+      expect(page.at_css("table").text).not_to include("Hidden Role")
+      expect(page.css("#alumnus_#{zoe.id} td").size).to eq(page.css("thead th").size)
+
+      delete logout_path
+      get alumni_path
+      expect(page.at_css("table").text).to include("Hidden Role")
+    end
+
+    it "uses the executives' choice for user-defined fields" do
       FieldDefinition.create!(label: "Phone Number", visibility: "executive_only")
+      FieldDefinition.create!(label: "Major", shown_to_executives: false)
       sign_in_as(email: "tasktamu@tamu.edu")
 
       get alumni_path
 
-      expect(page.at_css("thead").text).not_to include("Phone Number")
+      expect(page.at_css("thead").text).to include("Phone Number")
+      expect(page.at_css("thead").text).not_to include("Major")
     end
   end
 
@@ -233,7 +262,7 @@ RSpec.describe "Restricted alumni fields", type: :request do
     end
 
     it "cannot change the selection" do
-      patch directory_columns_path, params: { built_in: HiddenField::BUILT_IN_FIELDS.keys }
+      patch directory_columns_path, params: { member: { built_in: HiddenField::BUILT_IN_FIELDS.keys } }
 
       expect(response).to redirect_to(alumni_path)
       expect(HiddenField.count).to eq(6)
@@ -249,7 +278,7 @@ RSpec.describe "Restricted alumni fields", type: :request do
   it "leaves stored values in place when a field is hidden (AC6)" do
     sign_in_as(email: "tasktamu@tamu.edu")
 
-    patch directory_columns_path
+    patch directory_columns_path, params: { member: { built_in: [ "" ] }, executive: { built_in: [ "" ] } }
 
     expect(zoe.reload).to have_attributes(
       email: "zoe.private@example.com", company: "Hidden Corp", role: "Hidden Role"

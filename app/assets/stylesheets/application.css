@@ -573,6 +573,10 @@ textarea::placeholder {
   white-space: nowrap;
 }
 
+.column-preview th label[hidden] {
+  display: none;
+}
+
 .column-preview th input {
   width: auto;
   min-height: 0;
