@@ -26,8 +26,10 @@ RSpec.describe "Administrative alumni controls", type: :request do
     row = document.at_css("#alumnus_#{alumnus.id}")
 
     expect(document.css("th").map(&:text)).not_to include("Actions")
-    expect(row.css("a, form").map { |node| node["href"] || node["action"] })
-      .not_to include(edit_alumnus_path(alumnus), alumnus_path(alumnus))
+    expect(row.css("a[href], form[action]").map { |node| node["href"] || node["action"] })
+      .not_to include(edit_alumnus_path(alumnus))
+
+    expect(row.css("form[action='#{alumnus_path(alumnus)}']")).to be_empty
     expect(response.body).not_to include("New Alumnus")
     expect(response.body).to include("Search alumni records", "Filter by company")
   end

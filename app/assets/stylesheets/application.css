@@ -601,6 +601,7 @@ textarea::placeholder {
   content: " (Details only)";
   font-size: 0.8rem;
   font-style: italic;
+}
 
 .note-meta form {
   display: inline;
