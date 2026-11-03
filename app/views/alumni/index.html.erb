@@ -66,7 +66,9 @@
           <% if column?("tags") %><th>Tags</th><% end %>
           <% if column?("years_involved") %><th>Years Involved</th><% end %>
           <%= render "alumni/custom_column_headers" %>
-          <th class="alumni-actions">Actions</th>
+          <% if signed_in? %>
+            <th class="alumni-actions">Actions</th>
+          <% end %>
         </tr>
       </thead>
 
@@ -81,7 +83,9 @@
 
 <%= turbo_frame_tag "alumnus_sidebar" %>
 
-<%= link_to "New Alumnus", new_alumnus_path %>
+<% if signed_in? %>
+  <%= link_to "New Alumnus", new_alumnus_path %>
+<% end %>
 <% if signed_in? %>
   | <%= link_to "Import CSV", new_alumni_import_path %>
   | <%= link_to "Manage Tags", tags_path %>

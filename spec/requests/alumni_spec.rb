@@ -59,14 +59,26 @@ RSpec.describe "GET /alumni", type: :request do
       expect(response.body).to include("Years Involved")
     end
 
-    it "provides an edit link for each alumni record" do
+    it "does not provide edit links to visitors who are signed out" do
       get alumni_path
       document = Nokogiri::HTML(response.body)
 
       [ jane, john ].each do |alumnus|
         row = document.at_css("#alumnus_#{alumnus.id}")
         link = row.at_css("a[href='#{edit_alumnus_path(alumnus)}']")
-        expect(link).not_to be_nil
+        expect(link).to be_nil
+      end
+    end
+
+    it "provides an edit link for each alumni record to signed-in executives" do
+      sign_in_as(email: "tasktamu@tamu.edu")
+      get alumni_path
+      document = Nokogiri::HTML(response.body)
+
+      [ jane, john ].each do |alumnus|
+        row = document.at_css("#alumnus_#{alumnus.id}")
+        link = row.at_css("a[href='#{edit_alumnus_path(alumnus)}']")
+        expect(link).to be_present
       end
     end
   end
