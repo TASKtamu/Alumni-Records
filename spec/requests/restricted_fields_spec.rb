@@ -82,7 +82,7 @@ RSpec.describe "Restricted alumni fields", type: :request do
 
       delete logout_path
       get alumni_path
-      expect(headings).to eq(%w[ Name Company Role Actions ])
+      expect(headings).to eq(%w[ Name Company Role ])
     end
 
     it "hides every optional column when nothing is checked" do
