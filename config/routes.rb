@@ -17,6 +17,9 @@ Rails.application.routes.draw do
   resources :alumni do
     # T5-25: Notes kept in the alumnus sidebar.
     resources :notes, only: %i[ create edit update destroy ]
+    collection do
+      get :export
+    end
   end
 
   # T5-26: Executives define extra fields on the alumni record here.
