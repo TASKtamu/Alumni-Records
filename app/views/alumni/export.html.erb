@@ -1,0 +1,95 @@
+<% content_for :title, "Export Alumni Records" %>
+
+<div class="export-page">
+  <h1>Export Alumni Records</h1>
+
+  <p class="export-intro">
+    Select the fields you want to include in your XLSX file.
+  </p>
+
+  <%= form_with url: alumni_path(format: :xlsx),
+              method: :get,
+              data: {
+                turbo: false,
+                controller: "export",
+                action: "submit->export#download",
+                export_return_url_value: alumni_path(
+                  q: params[:q],
+                  sort: params[:sort],
+                  name: params[:name],
+                  company: params[:company],
+                  role: params[:role],
+                  tag_id: params[:tag_id]
+                )
+              } do |form| %>
+
+    <%# Preserve the current search, sorting, and filters %>
+    <%= form.hidden_field :q, value: params[:q] %>
+    <%= form.hidden_field :sort, value: params[:sort] %>
+    <%= form.hidden_field :name, value: params[:name] %>
+    <%= form.hidden_field :company, value: params[:company] %>
+    <%= form.hidden_field :role, value: params[:role] %>
+    <%= form.hidden_field :tag_id, value: params[:tag_id] %>
+
+    <div class="export-selection-actions">
+      <button type="button" data-action="click->export#selectAll">
+        Select All
+      </button>
+
+      <button type="button" data-action="click->export#clearAll">
+        Clear All
+      </button>
+    </div>
+
+    <fieldset class="export-fields">
+      <legend>Standard Fields</legend>
+
+      <div class="export-options">
+        <% [
+          ["Name", "name"],
+          ["Email", "email"],
+          ["LinkedIn", "linkedin_url"],
+          ["Company", "company"],
+          ["Role", "role"],
+          ["Years Involved", "years_involved"],
+          ["Tags", "tags"]
+        ].each do |label, field| %>
+          <div class="export-option">
+            <%= check_box_tag "columns[]", field, true, id: "column_#{field}" %>
+            <%= label_tag "column_#{field}", label %>
+          </div>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <fieldset class="export-fields">
+      <legend>Custom Fields</legend>
+
+      <div class="export-options">
+        <% @custom_fields.each do |field| %>
+          <div class="export-option">
+            <%= check_box_tag "columns[]", "custom:#{field.key}", true,
+                  id: "column_#{field.key}" %>
+            <%= label_tag "column_#{field.key}", field.label %>
+          </div>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div class="export-actions">
+      <%= form.submit "Download XLSX",
+        data: { export_target: "submit" } %>
+      <%= link_to "Back to alumni", alumni_path(
+        q: params[:q],
+        sort: params[:sort],
+        name: params[:name],
+        company: params[:company],
+        role: params[:role],
+        tag_id: params[:tag_id]
+      ) %>
+    </div>
+    <p role="status"
+       aria-live="polite"
+       data-export-target="status"></p>
+  <% end %>
+</div>

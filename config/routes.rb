@@ -14,7 +14,11 @@ Rails.application.routes.draw do
   post "alumni/import/confirm", to: "alumni_imports#confirm", as: :confirm_alumni_import
   post "alumni/import/cancel", to: "alumni_imports#cancel", as: :cancel_alumni_import
 
-  resources :alumni
+  resources :alumni do
+    collection do
+      get :export
+    end
+  end
 
   # T5-26: Executives define extra fields on the alumni record here.
   resources :field_definitions, except: :show

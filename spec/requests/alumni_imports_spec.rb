@@ -170,11 +170,24 @@ RSpec.describe "Alumni CSV import", type: :request do
       record = Alumnus.last
       delete logout_path
 
-      [ alumni_path, alumnus_path(record), alumni_path(format: :json), alumnus_path(record, format: :json) ].each do |path|
+      [
+        alumni_path,
+        alumnus_path(record),
+        alumnus_path(record, format: :json)
+      ].each do |path|
         get path
+
         expect(response).to have_http_status(:ok)
         expect(response.body).not_to include("001-555-0199", "Private Phone", "private_phone")
       end
+
+      get alumni_path(format: :json)
+
+      expect(response).to have_http_status(:not_acceptable)
+
+      expect(response.body).not_to include("001-555-0199")
+      expect(response.body).not_to include("Private Phone")
+      expect(response.body).not_to include("private_phone")
     end
 
     it "supports Back, Cancel, and an all-skipped finish without writing" do
