@@ -77,19 +77,19 @@ RSpec.describe "Restricted alumni fields", type: :request do
       expect(response).to redirect_to(field_definitions_path)
       2.times do
         get alumni_path
-        expect(headings).to eq(%w[ Name Email Company Role Actions ])
+        expect(headings).to eq(%w[ Name Email Company Role Actions Select ])
       end
 
       delete logout_path
       get alumni_path
-      expect(headings).to eq(%w[ Name Company Role Actions ])
+      expect(headings).to eq(%w[ Name Company Role ])
     end
 
     it "hides every optional column when nothing is checked" do
       patch directory_columns_path, params: { member: { built_in: [ "" ] }, executive: { built_in: [ "" ] } }
 
       get alumni_path
-      expect(headings).to eq(%w[ Name Actions ])
+      expect(headings).to eq(%w[ Name Actions Select ])
     end
 
     it "previews records with hidden columns marked" do
@@ -182,7 +182,7 @@ RSpec.describe "Restricted alumni fields", type: :request do
       get alumni_path
 
       expect_no_hidden_values
-      expect(page.css("thead th").map { |th| th.text.strip }).to eq(%w[ Name Actions ])
+      expect(page.css("thead th").map { |th| th.text.strip }).to eq(%w[ Name ])
     end
 
     it "leaves hidden values out of the record page and panel" do
