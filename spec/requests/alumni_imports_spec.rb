@@ -74,13 +74,13 @@ RSpec.describe "Alumni CSV import", type: :request do
 
     get alumni_path
     expect(response.body).not_to include(new_alumni_import_path)
-    sign_in_as(email: "tasktamu@tamu.edu")
+    sign_in_as_admin(email: "tasktamu@tamu.edu")
     get alumni_path
     expect(response.body).to include(new_alumni_import_path)
   end
 
   context "when signed in" do
-    before { sign_in_as(email: "tasktamu@tamu.edu") }
+    before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
     it "uses valid rendered CSRF tokens and rejects missing tokens" do
       protection = AlumniImportsController.allow_forgery_protection
@@ -387,9 +387,11 @@ RSpec.describe "Alumni CSV import", type: :request do
 
       preview_csv("Name\nWrong User\n")
       user_token = token
-      sign_in_as(email: "another@tamu.edu", uid: "different-user")
+      sign_in_as_admin(email: "another@tamu.edu", uid: "different-user")
       post preview_alumni_import_path, params: { import_token: user_token }
       expect(response).to have_http_status(:unprocessable_content)
+
+      sign_in_as_admin(email: "tasktamu@tamu.edu")
 
       post confirm_alumni_import_path, params: { import_token: "tampered" }
       expect(response).to have_http_status(:unprocessable_content)

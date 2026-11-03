@@ -1,7 +1,7 @@
 # T5-24: Saves which fields appear in the alumni directory for members and for
 # executives. The choice is made on the preview at the top of Manage Fields.
 class DirectoryColumnsController < ApplicationController
-  before_action :require_sign_in
+  before_action :require_admin
 
   def update
     HiddenField.apply(selection)

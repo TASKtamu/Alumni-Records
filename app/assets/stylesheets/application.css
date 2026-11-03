@@ -52,18 +52,78 @@
 }
 
 .alumni-table td.alumni-actions {
-  box-shadow: -6px 0 6px -6px rgba(0, 0, 0, 0.35), inset 0 -1px 0 #ddd;
+  box-shadow: inset 0 -1px 0 #ddd;
 }
 
 .alumni-table th.alumni-actions {
-  box-shadow: -6px 0 6px -6px rgba(0, 0, 0, 0.35),
-              inset 0 -2px 0 var(--task-dark-green);
+  box-shadow: inset 0 -2px 0 var(--task-dark-green);
+}
+
+/* Creates a vertical shadow along the left edge of Actions. */
+.alumni-table .alumni-actions {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  background: white;
+  white-space: nowrap;
+}
+
+.alumni-table .alumni-actions::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -8px;
+  width: 8px;
+  background: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0.22),
+    transparent
+  );
+  pointer-events: none;
 }
 
 /* Keeps Edit beside Delete: button_to renders a block-level form. */
 .alumni-table .alumni-actions form {
   display: inline-block;
   margin: 0;
+}
+
+/* Make Delete look like the Edit link. */
+.alumni-table .alumni-actions .alumni-delete-link {
+  display: inline;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--task-blue);
+  font: inherit;
+  line-height: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2.6px;
+  cursor: pointer;
+}
+
+/* Match the Select column borders to Actions. */
+.alumni-table .bulk-selection-cell,
+.alumni-table .bulk-selection-heading {
+  background: white;
+  white-space: nowrap;
+}
+
+.alumni-table td.bulk-selection-cell {
+  box-shadow: inset 0 -1px 0 #ddd;
+}
+
+.alumni-table th.bulk-selection-heading {
+  box-shadow: inset 0 -2px 0 var(--task-dark-green);
+}
+
+.alumni-table .alumni-actions .alumni-delete-link:hover {
+  color: var(--task-dark-green);
 }
 
 /* T5-13: a tagged row is tinted, so the pinned cell matches it. */

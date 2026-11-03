@@ -22,7 +22,7 @@ RSpec.describe "Authentication", type: :request do
     )
   end
 
-  context "signing in with a tamu.edu account (sunny day, AC1)" do
+  context "signing in with an authorized administer account (sunny day, AC1)" do
     it "authenticates the executive and confirms who is signed in" do
       sign_in_as(email: "tasktamu@tamu.edu")
 
@@ -35,6 +35,29 @@ RSpec.describe "Authentication", type: :request do
 
       get new_alumnus_path
       expect(response).to have_http_status(:ok)
+    end
+  end
+
+  context "signing in with a regular tamu.edu account" do
+    before { sign_in_as(email: "member@tamu.edu") }
+
+    it "allows regular members to sign in and view alumni records" do
+      expect(response.body).to include("Signed in as member@tamu.edu")
+
+      get alumni_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Jane Doe")
+    end
+
+    it "prevents regular members from accessing administrative features" do
+      get new_alumnus_path
+
+      expect(response).to redirect_to(alumni_path)
+      follow_redirect!
+
+      expect(response.body).to include(
+        "You do not have permission to manage alumni records"
+      )
     end
   end
 

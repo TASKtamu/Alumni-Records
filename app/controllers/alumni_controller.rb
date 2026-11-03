@@ -151,7 +151,7 @@ class AlumniController < ApplicationController
   private
     # T5-21: Only signed-in executives may download XLSX files.
     def require_xlsx_sign_in
-      require_sign_in if request.format.xlsx?
+      require_admin if request.format.xlsx?
     end
     # Use callbacks to share common setup or constraints between actions.
     def set_alumnus

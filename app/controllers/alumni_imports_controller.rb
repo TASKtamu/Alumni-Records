@@ -1,5 +1,5 @@
 class AlumniImportsController < ApplicationController
-  before_action :require_sign_in
+  before_action :require_admin
   before_action :prevent_caching
   around_action :silence_import_queries
   rescue_from AlumniCsvImport::Error, with: :invalid_import

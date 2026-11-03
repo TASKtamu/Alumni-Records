@@ -1,7 +1,7 @@
 # T5-25: Adds, edits, and deletes notes from the alumnus sidebar. Notes are found
 # through their alumnus so a note can only be reached under the record it belongs to.
 class NotesController < ApplicationController
-  before_action :require_sign_in
+  before_action :require_admin
   before_action :set_alumnus
   before_action :set_note, only: %i[ edit update destroy ]
 

@@ -54,7 +54,7 @@ RSpec.describe "Restricted alumni fields", type: :request do
   end
 
   describe "choosing columns (AC1, AC7)" do
-    before { sign_in_as(email: "tasktamu@tamu.edu") }
+    before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
     it "shows each audience's current settings in the Manage Fields preview" do
       hide("email")
@@ -123,7 +123,7 @@ RSpec.describe "Restricted alumni fields", type: :request do
     end
 
     it "still shows a column hidden from members to executives" do
-      sign_in_as(email: "tasktamu@tamu.edu")
+      sign_in_as_admin(email: "tasktamu@tamu.edu")
       get alumni_path
 
       expect(page.at_css("table").text).to include("Hidden Corp")
@@ -132,7 +132,7 @@ RSpec.describe "Restricted alumni fields", type: :request do
     it "takes a column out of the executives' table without hiding it from members" do
       hide("role", from: "executive")
 
-      sign_in_as(email: "tasktamu@tamu.edu")
+      sign_in_as_admin(email: "tasktamu@tamu.edu")
       get alumni_path
       expect(page.at_css("table").text).not_to include("Hidden Role")
       expect(page.css("#alumnus_#{zoe.id} td").size).to eq(page.css("thead th").size)
@@ -145,7 +145,7 @@ RSpec.describe "Restricted alumni fields", type: :request do
     it "uses the executives' choice for user-defined fields" do
       FieldDefinition.create!(label: "Phone Number", visibility: "executive_only")
       FieldDefinition.create!(label: "Major", shown_to_executives: false)
-      sign_in_as(email: "tasktamu@tamu.edu")
+      sign_in_as_admin(email: "tasktamu@tamu.edu")
 
       get alumni_path
 
@@ -157,8 +157,8 @@ RSpec.describe "Restricted alumni fields", type: :request do
   describe "revealing a record (AC3)" do
     before { hide_all }
 
-    it "shows hidden fields to a signed-in executive in the record panel" do
-      sign_in_as(email: "tasktamu@tamu.edu")
+    it "shows hidden fields to an authorized executive in the record panel" do
+      sign_in_as_admin(email: "tasktamu@tamu.edu")
 
       get alumnus_path(zoe)
 
@@ -167,7 +167,7 @@ RSpec.describe "Restricted alumni fields", type: :request do
     end
 
     it "gives executives a Details link to reveal a record" do
-      sign_in_as(email: "tasktamu@tamu.edu")
+      sign_in_as_admin(email: "tasktamu@tamu.edu")
       get alumni_path
 
       link = page.at_css("#alumnus_#{zoe.id} .alumni-actions a[data-turbo-frame='alumnus_sidebar']")
@@ -276,7 +276,7 @@ RSpec.describe "Restricted alumni fields", type: :request do
   end
 
   it "leaves stored values in place when a field is hidden (AC6)" do
-    sign_in_as(email: "tasktamu@tamu.edu")
+    sign_in_as_admin(email: "tasktamu@tamu.edu")
 
     patch directory_columns_path, params: { member: { built_in: [ "" ] }, executive: { built_in: [ "" ] } }
 
@@ -294,5 +294,38 @@ RSpec.describe "Restricted alumni fields", type: :request do
 
     get alumni_path
     expect(page.at_css("table").text).to include("Apex")
+  end
+
+  describe "regular signed-in TAMU members" do
+    before do
+      hide_all
+      sign_in_as(email: "member@tamu.edu")
+    end
+
+    it "cannot view executive-only alumni information" do
+      get alumnus_path(zoe)
+
+      expect_no_hidden_values
+
+      get alumni_path
+      expect_no_hidden_values
+    end
+
+    it "cannot change directory column settings" do
+      expect {
+        patch directory_columns_path,
+              params: {
+                member: { built_in: HiddenField::BUILT_IN_FIELDS.keys }
+              }
+      }.not_to change(HiddenField, :count)
+
+      expect(response).to redirect_to(alumni_path)
+    end
+
+    it "cannot access the Manage Fields page" do
+      get field_definitions_path
+
+      expect(response).to redirect_to(alumni_path)
+    end
   end
 end

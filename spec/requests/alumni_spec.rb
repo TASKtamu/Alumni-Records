@@ -109,12 +109,16 @@ RSpec.describe "POST /alumni", type: :request do
     expect(row.css(".not-available").map(&:text).count("N/A")).to eq(5)
   end
 
-  it "marks only name as required on Add and Edit" do
-    record = Alumnus.create!(name: "Name Only")
-    [ new_alumnus_path, edit_alumnus_path(record) ].each do |path|
+  it "does not mark any alumni fields as required on Add and Edit" do
+    alumnus = Alumnus.create!(name: "Test Alumni")
+
+    [ new_alumnus_path, edit_alumnus_path(alumnus) ].each do |path|
       get path
-      labels = Nokogiri::HTML(response.body).css("label:has(.required)")
-      expect(labels.map { |label| label["for"] }).to eq([ "alumnus_name" ])
+
+      document = Nokogiri::HTML(response.body)
+      labels = document.css("label .required")
+
+      expect(labels).to be_empty
     end
   end
 
