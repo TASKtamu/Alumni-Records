@@ -29,10 +29,10 @@
   </div>
 
   <div>
-    <%= form.label :visibility, "Visible to", style: "display: block" %>
+    <%= form.label :visibility, "In the directory", style: "display: block" %>
     <%= form.select :visibility, [
-          [ "Everyone", "member" ],
-          [ "Executives only", "executive_only" ]
+          [ "Shown to everyone", "member" ],
+          [ "Hidden (executives see it under Details)", "executive_only" ]
         ] %>
   </div>
 

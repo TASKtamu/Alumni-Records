@@ -16,7 +16,7 @@
         <tr>
           <th scope="col">Field</th>
           <th scope="col">Type</th>
-          <th scope="col">Visible to</th>
+          <th scope="col">In the directory</th>
           <th scope="col">Actions</th>
         </tr>
       </thead>
@@ -25,7 +25,7 @@
           <tr id="<%= dom_id field %>">
             <td><%= field.label %></td>
             <td><%= field.field_type.capitalize %></td>
-            <td><%= field.executive_only? ? "Executives only" : "Everyone" %></td>
+            <td><%= field.executive_only? ? "Hidden" : "Shown" %></td>
             <td>
               <%= link_to "Edit", edit_field_definition_path(field) %>
               <%= button_to "Delete", field_definition_path(field), method: :delete,
