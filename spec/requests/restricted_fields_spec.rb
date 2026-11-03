@@ -77,7 +77,7 @@ RSpec.describe "Restricted alumni fields", type: :request do
       expect(response).to redirect_to(field_definitions_path)
       2.times do
         get alumni_path
-        expect(headings).to eq(%w[ Name Email Company Role Actions ])
+        expect(headings).to eq(%w[ Name Email Company Role Actions Select ])
       end
 
       delete logout_path
@@ -89,7 +89,7 @@ RSpec.describe "Restricted alumni fields", type: :request do
       patch directory_columns_path, params: { member: { built_in: [ "" ] }, executive: { built_in: [ "" ] } }
 
       get alumni_path
-      expect(headings).to eq(%w[ Name Actions ])
+      expect(headings).to eq(%w[ Name Actions Select ])
     end
 
     it "previews records with hidden columns marked" do

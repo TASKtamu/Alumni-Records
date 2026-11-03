@@ -14,6 +14,9 @@ Rails.application.routes.draw do
   post "alumni/import/confirm", to: "alumni_imports#confirm", as: :confirm_alumni_import
   post "alumni/import/cancel", to: "alumni_imports#cancel", as: :cancel_alumni_import
 
+  post "alumni/confirm_bulk_destroy", to: "alumni#confirm_bulk_destroy", as: :confirm_bulk_destroy_alumni
+  delete "alumni/bulk_destroy", to: "alumni#bulk_destroy", as: :bulk_destroy_alumni
+
   resources :alumni do
     # T5-25: Notes kept in the alumnus sidebar.
     resources :notes, only: %i[ create edit update destroy ]
@@ -27,7 +30,6 @@ Rails.application.routes.draw do
 
   # T5-24: Saves the column choice made on Manage Fields.
   resource :directory_columns, only: :update
-
   resources :tags, except: :show do
     resources :taggings, only: %i[ create destroy ]
   end
