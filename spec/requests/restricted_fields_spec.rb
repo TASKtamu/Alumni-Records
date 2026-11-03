@@ -182,7 +182,7 @@ RSpec.describe "Restricted alumni fields", type: :request do
       get alumni_path
 
       expect_no_hidden_values
-      expect(page.css("thead th").map { |th| th.text.strip }).to eq(%w[ Name Actions ])
+      expect(page.css("thead th").map { |th| th.text.strip }).to eq(%w[ Name ])
     end
 
     it "leaves hidden values out of the record page and panel" do
