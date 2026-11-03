@@ -75,6 +75,7 @@
 
 <%= link_to "New Alumnus", new_alumnus_path %>
 <% if signed_in? %>
+  | <%= link_to "Import CSV", new_alumni_import_path %>
   | <%= link_to "Manage Tags", tags_path %>
   | <%= link_to "Manage Fields", field_definitions_path %>
   | <%= link_to "Export XLSX",
