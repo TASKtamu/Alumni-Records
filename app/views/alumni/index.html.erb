@@ -77,7 +77,7 @@
 
       <tbody>
         <% @alumni.each do |alumnus| %>
-          <%= render alumnus %>
+          <%= render alumnus, bulk_selection: true %>
         <% end %>
       </tbody>
     </table>
@@ -87,7 +87,8 @@
 <%= turbo_frame_tag "alumnus_sidebar" %>
 
 <% if signed_in? && @alumni.any? %>
-  <%= form_with url: confirm_bulk_destroy_alumni_path, method: :post, id: "bulk-delete-form", class: "bulk-delete-form" do %>
+  <%# This POST renders a preview directly; use a normal navigation instead of Turbo's redirect-only form flow. %>
+  <%= form_with url: confirm_bulk_destroy_alumni_path, method: :post, id: "bulk-delete-form", class: "bulk-delete-form", data: { turbo: false } do %>
     <%= submit_tag "Review deletion", class: "admin-button" %>
   <% end %>
 <% end %>
