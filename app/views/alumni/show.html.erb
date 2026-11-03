@@ -26,3 +26,7 @@
   <%= button_to "Delete this alumnus", @alumnus, method: :delete,
         data: { turbo_confirm: "Delete #{@alumnus.name}? This action cannot be undone." } %>
 </div>
+
+<%= render layout: "sidebar", locals: { alumnus: @alumnus } do %>
+  <%= render "details", alumnus: @alumnus %>
+<% end %>

@@ -480,3 +480,86 @@ textarea::placeholder {
   flex: 1 1 14rem;
   min-width: 0;
 }
+
+/* T5-25: Slides over the directory rather than taking space from the table. */
+.alumnus-sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  width: min(24rem, 100%);
+  height: 100%;
+  padding: 1rem 1.25rem 4rem; /* Clears the fixed Help button. */
+  overflow-y: auto;
+  background: #fff;
+  border-left: 2px solid var(--task-dark-green);
+  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.15);
+}
+
+.alumnus-sidebar-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.alumnus-sidebar-header h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.alumnus-sidebar-close {
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--task-blue);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.alumnus-details dt {
+  margin-top: 0.5rem;
+  color: var(--task-blue);
+  font-weight: bold;
+}
+
+.alumnus-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.note-form label {
+  display: block;
+}
+
+.note-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.note-list {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  padding: 0.5rem 0;
+  border-top: 1px solid #ddd;
+}
+
+.note p {
+  margin: 0;
+}
+
+.note-body {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.note-meta {
+  color: #555;
+  font-size: 0.8rem;
+}
