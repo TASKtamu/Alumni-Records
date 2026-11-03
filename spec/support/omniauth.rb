@@ -17,6 +17,11 @@ module OmniAuthHelpers
     get "/auth/google_oauth2/callback"
     follow_redirect!
   end
+
+  def sign_in_as_admin(email: "tasktamu@tamu.edu", uid: "admin-123")
+    AdminEmail.find_or_create_by!(email: email)
+    sign_in_as(email: email, uid: uid)
+  end
 end
 
 RSpec.configure do |config|

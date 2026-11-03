@@ -35,7 +35,7 @@ RSpec.describe "Administrative alumni controls", type: :request do
   end
 
   it "shows administrative controls to an authorized signed-in user" do
-    sign_in_as(email: "tasktamu@tamu.edu")
+    sign_in_as_admin(email: "tasktamu@tamu.edu")
 
     get alumni_path
 
@@ -58,7 +58,7 @@ RSpec.describe "Administrative alumni controls", type: :request do
   end
 
   it "shows detail page controls while signed in" do
-    sign_in_as(email: "tasktamu@tamu.edu")
+    sign_in_as_admin(email: "tasktamu@tamu.edu")
 
     get alumnus_path(alumnus)
 
@@ -66,7 +66,7 @@ RSpec.describe "Administrative alumni controls", type: :request do
   end
 
   it "removes administrative controls after logout" do
-    sign_in_as(email: "tasktamu@tamu.edu")
+    sign_in_as_admin(email: "tasktamu@tamu.edu")
     get alumni_path
     expect(response.body).to include("Actions", "New Alumnus")
 
@@ -76,5 +76,16 @@ RSpec.describe "Administrative alumni controls", type: :request do
     get alumni_path
     expect(response.body).not_to include("New Alumnus")
     expect(Nokogiri::HTML(response.body).css("th").map(&:text)).not_to include("Actions")
+  end
+
+  it "hides administrative controls from regular signed-in members" do
+    sign_in_as(email: "member@tamu.edu")
+    get alumni_path
+
+    document = Nokogiri::HTML(response.body)
+
+    expect(document.css("th").map(&:text)).not_to include("Actions", "Select")
+    expect(response.body).not_to include("New Alumnus")
+    expect(response.body).not_to include("Manage Administrators")
   end
 end

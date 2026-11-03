@@ -13,7 +13,7 @@ RSpec.describe "Bulk deletion of alumni records", type: :request do
   let!(:alex) { create_alumnus("Alex Chen") }
 
   context "when signed in" do
-    before { sign_in_as(email: "tasktamu@tamu.edu") }
+    before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
     it "previews exactly the selected records without deleting them" do
       post confirm_bulk_destroy_alumni_path, params: { alumnus_ids: [ jane.id, alex.id ] }
@@ -99,5 +99,16 @@ RSpec.describe "Bulk deletion of alumni records", type: :request do
       role: "Member",
       years_involved: "2024"
     )
+  end
+
+  it "prevents regular members from bulk deleting alumni" do
+    sign_in_as(email: "member@tamu.edu")
+
+    expect {
+      delete bulk_destroy_alumni_path,
+            params: { alumnus_ids: [ jane.id, alex.id ] }
+    }.not_to change(Alumnus, :count)
+
+    expect(response).to redirect_to(alumni_path)
   end
 end

@@ -39,13 +39,13 @@ class FieldDefinition < ApplicationRecord
 
   # The fields a given viewer may see. Executives see every field; members see
   # only the ones marked visible to them.
-  def self.visible_to(signed_in)
-    signed_in ? ordered : ordered.member_visible
+  def self.visible_to(admin)
+    admin ? ordered : ordered.member_visible
   end
 
   # T5-24: The fields shown as directory columns to a viewer.
-  def self.directory_for(signed_in)
-    signed_in ? ordered.where(shown_to_executives: true) : ordered.member_visible
+  def self.directory_for(admin)
+    admin ? ordered.where(shown_to_executives: true) : ordered.member_visible
   end
 
   # Every defined key. The allow-list used when writing custom_data, so a

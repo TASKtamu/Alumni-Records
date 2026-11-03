@@ -3,7 +3,8 @@ require "caxlsx"
 class AlumniController < ApplicationController
   before_action :set_alumnus, only: %i[ show edit update destroy ]
   # T5-13: Only signed-in TASK executives may create, change, or remove records.
-  before_action :require_sign_in, only: %i[ new create edit update destroy export confirm_bulk_destroy bulk_destroy ]
+  # T5-28: Only approved administrators may create, change, or remove records.
+  before_action :require_admin, only: %i[ new create edit update destroy export confirm_bulk_destroy bulk_destroy ]
   # T5-21: Authorization for XLSX downloads.
   before_action :require_xlsx_sign_in, only: :index
   before_action :load_tags, only: %i[ index new create edit update ]
@@ -150,7 +151,7 @@ class AlumniController < ApplicationController
   private
     # T5-21: Only signed-in executives may download XLSX files.
     def require_xlsx_sign_in
-      require_sign_in if request.format.xlsx?
+      require_admin if request.format.xlsx?
     end
     # Use callbacks to share common setup or constraints between actions.
     def set_alumnus
@@ -194,15 +195,15 @@ class AlumniController < ApplicationController
     # reveal the rest of a record under Details.
     def load_field_definitions
       @field_definitions = if action_name == "index"
-        FieldDefinition.directory_for(signed_in?)
+        FieldDefinition.directory_for(admin?)
       else
-        FieldDefinition.visible_to(signed_in?)
+        FieldDefinition.visible_to(admin?)
       end
     end
 
     # T5-24: Built-in columns left out of the table on this page.
     def load_hidden_columns
-      @hidden_columns = action_name == "index" && signed_in? ? HiddenField.keys_for("executive") : restricted_fields
+      @hidden_columns = action_name == "index" && admin? ? HiddenField.keys_for("executive") : restricted_fields
     end
 
     # T5-24: Autocomplete values, which would expose a restricted field's data.

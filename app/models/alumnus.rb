@@ -11,8 +11,6 @@ class Alumnus < ApplicationRecord
   attr_accessor :new_tag_names
   after_save :attach_new_tags
 
-  validates :name, presence: true
-
   # T5-26: Values for user-defined fields, held in one jsonb column keyed by
   # FieldDefinition#key, so adding a field never changes the table.
   #

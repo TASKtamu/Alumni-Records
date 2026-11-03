@@ -40,7 +40,7 @@ RSpec.describe "TASK branding (T5-22 / U6)", type: :request do
   end
 
   context "visiting application pages as an executive (sunny day, AC2)" do
-    before { sign_in_as(email: "tasktamu@tamu.edu") }
+    before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
     {
       "home page" => -> { root_path },
@@ -73,18 +73,27 @@ RSpec.describe "TASK branding (T5-22 / U6)", type: :request do
     end
   end
 
-  context "submitting incomplete alumni details (rainy day, AC2; AC3 markup only)" do
-    it "keeps TASK branding and exposes validation messages as an alert" do
-      sign_in_as(email: "tasktamu@tamu.edu")
+  context "submitting alumni details with blank fields (AC2)" do
+    it "keeps TASK branding when optional fields are left blank" do
+      sign_in_as_admin(email: "tasktamu@tamu.edu")
 
-      post alumni_path, params: { alumnus: {
-        name: "", email: "", linkedin_url: "", years_involved: ""
-      } }
+      expect {
+        post alumni_path, params: {
+          alumnus: {
+            name: "",
+            email: "",
+            linkedin_url: "",
+            years_involved: ""
+          }
+        }
+      }.to change(Alumnus, :count).by(1)
 
-      expect(response).to have_http_status(:unprocessable_content)
+      expect(response).to redirect_to(alumni_path)
+
+      follow_redirect!
+
+      expect(response).to have_http_status(:ok)
       expect_shared_branding
-      errors = document.css("main .validation-errors[role='alert'] li")
-      expect(errors.map(&:text)).to eq([ "Name can't be blank" ])
     end
   end
 

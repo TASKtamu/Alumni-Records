@@ -1,8 +1,9 @@
 # T5-13: Lets TASK executives create tags and assign them to alumni. Anyone may
 # view the tags; changing them requires signing in.
 class TagsController < ApplicationController
-  # T5-24: This page is built around tags, so hiding them closes it to members.
-  before_action :require_sign_in, unless: -> { action_name == "index" && restricted_fields.exclude?("tags") }
+  before_action :require_admin, unless: -> {
+    action_name == "index" && restricted_fields.exclude?("tags")
+  }
   before_action :set_tag, only: %i[ edit update destroy ]
 
   # The Manage Tags workspace: pick a tag, then click alumni to add or remove it.

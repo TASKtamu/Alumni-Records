@@ -49,7 +49,7 @@ RSpec.describe "Alumni LinkedIn links", type: :request do
   end
 
   it "shows links on both pages for a signed-in executive" do
-    sign_in_as(email: "tasktamu@tamu.edu")
+    sign_in_as_admin(email: "tasktamu@tamu.edu")
     expect(response.body).to include("Signed in as tasktamu@tamu.edu")
 
     [ alumni_path, alumnus_path(alumnus) ].each do |path|
@@ -125,7 +125,7 @@ RSpec.describe "Alumni LinkedIn links", type: :request do
   end
 
   describe "updating a LinkedIn address" do
-    before { sign_in_as(email: "tasktamu@tamu.edu") }
+    before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
     it "shows the new link on both pages after an edit" do
       new_address = "https://www.linkedin.com/in/jane-doe-updated"

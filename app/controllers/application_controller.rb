@@ -2,7 +2,7 @@ class ApplicationController < ActionController::Base
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
 
-  helper_method :current_user, :signed_in?, :restricted_fields
+  helper_method :current_user, :signed_in?, :admin?, :restricted_fields
 
   private
 
@@ -17,7 +17,14 @@ class ApplicationController < ActionController::Base
   # T5-24: Built-in fields this viewer may not read by any route. Every place
   # that reads, searches, filters, or sorts alumni data goes through this.
   def restricted_fields
-    @restricted_fields ||= signed_in? ? [] : HiddenField.keys_for("member")
+    @restricted_fields ||= admin? ? [] : HiddenField.keys_for("member")
+  end
+
+  # T5-28: Checks whether the signed-in user is an administrator.
+  def admin?
+    return false unless signed_in?
+
+    AdminEmail.exists?(email: current_user.email.downcase)
   end
 
   # T5-13: Guards the executive-only actions. Viewing, searching, sorting,
@@ -26,5 +33,16 @@ class ApplicationController < ActionController::Base
     return if signed_in?
 
     redirect_to alumni_path, alert: "You must sign in to manage alumni records."
+  end
+
+  # T5-28: Prevents non-admin users from accessing administrative features.
+  def require_admin
+    return if admin?
+
+    if signed_in?
+      redirect_to alumni_path, alert: "You do not have permission to manage alumni records."
+    else
+      redirect_to alumni_path, alert: "You must sign in to manage alumni records."
+    end
   end
 end

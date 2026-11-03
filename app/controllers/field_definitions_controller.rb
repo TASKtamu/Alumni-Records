@@ -2,7 +2,7 @@
 # "Phone Number", without a developer and without a deploy. Managing fields is
 # an executive action, so every action here requires signing in.
 class FieldDefinitionsController < ApplicationController
-  before_action :require_sign_in
+  before_action :require_admin
   before_action :set_field_definition, only: %i[ edit update destroy ]
 
   def index

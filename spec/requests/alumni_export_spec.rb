@@ -46,7 +46,7 @@ RSpec.describe "Alumni XLSX export", type: :request do
 
   describe "export access" do
     it "allows a signed-in executive to view the export page" do
-      sign_in_as(email: "tasktamu@tamu.edu")
+      sign_in_as_admin(email: "tasktamu@tamu.edu")
 
       get export_alumni_path
 
@@ -65,10 +65,19 @@ RSpec.describe "Alumni XLSX export", type: :request do
 
       expect(response).to redirect_to(alumni_path)
     end
+
+    it "prevents regular members from downloading XLSX files" do
+      sign_in_as(email: "member@tamu.edu")
+
+      get alumni_path(format: :xlsx),
+          params: { columns: [ "name" ] }
+
+      expect(response).to redirect_to(alumni_path)
+    end
   end
 
   describe "downloading alumni records" do
-    before { sign_in_as(email: "tasktamu@tamu.edu") }
+    before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
     it "downloads an XLSX file" do
       get alumni_path(format: :xlsx), params: { columns: [ "name" ] }
