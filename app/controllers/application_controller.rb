@@ -2,7 +2,7 @@ class ApplicationController < ActionController::Base
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
 
-  helper_method :current_user, :signed_in?
+  helper_method :current_user, :signed_in?, :restricted_fields
 
   private
 
@@ -12,6 +12,12 @@ class ApplicationController < ActionController::Base
 
   def signed_in?
     current_user.present?
+  end
+
+  # T5-24: Built-in fields this viewer may not read by any route. Every place
+  # that reads, searches, filters, or sorts alumni data goes through this.
+  def restricted_fields
+    @restricted_fields ||= signed_in? ? [] : HiddenField.keys
   end
 
   # T5-13: Guards the executive-only actions. Viewing, searching, sorting,

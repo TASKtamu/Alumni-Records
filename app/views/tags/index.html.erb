@@ -68,8 +68,12 @@
       <thead>
         <tr>
           <th>Name</th>
-          <th>Company</th>
-          <th>Role</th>
+          <% unless restricted_fields.include?("company") %>
+            <th>Company</th>
+          <% end %>
+          <% unless restricted_fields.include?("role") %>
+            <th>Role</th>
+          <% end %>
           <th>Tags</th>
           <% if @selected_tag %>
             <th><%= @selected_tag.name %></th>
@@ -96,8 +100,12 @@
                 <%= alumnus.name %>
               <% end %>
             </td>
-            <td><%= alumnus.company.presence || "N/A" %></td>
-            <td><%= alumnus.role.presence || "N/A" %></td>
+            <% unless restricted_fields.include?("company") %>
+              <td><%= alumnus.company.presence || "N/A" %></td>
+            <% end %>
+            <% unless restricted_fields.include?("role") %>
+              <td><%= alumnus.role.presence || "N/A" %></td>
+            <% end %>
             <td>
               <% alumnus.tags.each do |tag| %>
                 <span class="tag-chip"><%= tag.name %></span>

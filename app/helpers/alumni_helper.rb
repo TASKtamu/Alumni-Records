@@ -37,16 +37,27 @@ module AlumniHelper
   end
 
   # T5-25: Label and value pairs for the sidebar, leaving out anything blank.
+  # T5-24: This is how executives reveal hidden fields, so it lists every field
+  # the viewer is allowed to read rather than only the directory columns.
   def alumnus_panel_details(alumnus, field_definitions)
-    built_in = [
-      [ "Email", alumnus.email ],
-      [ "Company", alumnus.company ],
-      [ "Role", alumnus.role ],
-      [ "Years Involved", alumnus.years_involved ]
-    ]
+    values = {
+      "email" => alumnus.email,
+      "linkedin_url" => alumnus.linkedin_url,
+      "company" => alumnus.company,
+      "role" => alumnus.role,
+      "tags" => alumnus.tags.map(&:name).join(", "),
+      "years_involved" => alumnus.years_involved
+    }.except(*restricted_fields)
+
+    built_in = values.map { |key, value| [ HiddenField::BUILT_IN_FIELDS.fetch(key), value ] }
     custom = field_definitions.map { |field| [ field.label, alumnus.custom_value(field.key) ] }
 
     (built_in + custom).select { |_label, value| value.present? }
+  end
+
+  # T5-24: Whether the table on this page includes a built-in column.
+  def column?(key)
+    @hidden_columns.exclude?(key)
   end
 
   def any_alumni_filters_applied?

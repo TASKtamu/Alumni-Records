@@ -1,0 +1,37 @@
+<% content_for :title, "Manage Columns" %>
+
+<h1>Manage Columns</h1>
+
+<p>
+  Checked fields appear in the alumni directory. Unchecked fields stay on the
+  record, but only signed-in executives can see them, from the record's details.
+</p>
+
+<%= form_with url: directory_columns_path, method: :patch do |form| %>
+  <fieldset class="directory-columns">
+    <legend>Columns</legend>
+
+    <label>
+      <%= check_box_tag nil, nil, true, id: "built_in_name", disabled: true %>
+      Name (always shown)
+    </label>
+
+    <% HiddenField::BUILT_IN_FIELDS.each do |key, label| %>
+      <label>
+        <%= check_box_tag "built_in[]", key, @hidden_keys.exclude?(key), id: "built_in_#{key}" %>
+        <%= label %>
+      </label>
+    <% end %>
+
+    <% @field_definitions.each do |field| %>
+      <label>
+        <%= check_box_tag "custom[]", field.key, !field.executive_only?, id: "custom_#{field.key}" %>
+        <%= field.label %>
+      </label>
+    <% end %>
+  </fieldset>
+
+  <%= form.submit "Save columns" %>
+<% end %>
+
+<p><%= link_to "Back to alumni", alumni_path %></p>
