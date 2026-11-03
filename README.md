@@ -154,7 +154,11 @@ authorized redirect URI on the OAuth client. Add every address you use:
 
 - Local: `http://localhost:3000/auth/google_oauth2/callback`
 - Local via loopback IP: `http://127.0.0.1:3000/auth/google_oauth2/callback`
-- Heroku: `https://<app-name>.herokuapp.com/auth/google_oauth2/callback`
+- Staging: `https://task-staging-d0b090ab9d94.herokuapp.com/auth/google_oauth2/callback`
+- Production: `https://task-alumni-records-192215e708c5.herokuapp.com/auth/google_oauth2/callback`
+
+Both Heroku addresses must be listed, not just one. A deployed, running application still refuses
+every sign-in attempt until its own callback URL is on this list.
 
 These are matched as exact strings. `localhost` and `127.0.0.1` are not interchangeable, the port
 matters, and there is no trailing slash.
@@ -322,7 +326,7 @@ release is always a deliberate action. Database migrations run automatically in 
 | Component | Value | Where to check |
 |---|---|---|
 | Staging app | https://task-staging-d0b090ab9d94.herokuapp.com/ | Heroku dashboard |
-| Production app | Not yet created | Heroku dashboard |
+| Production app | https://task-alumni-records-192215e708c5.herokuapp.com/ | Heroku dashboard |
 | Ruby | 3.4.6 | `.ruby-version` |
 | Rails | 8.0.5.1 | `Gemfile.lock` |
 | Database | Heroku Postgres | Heroku, Resources tab |
@@ -344,7 +348,6 @@ Google Cloud Console.
   Heroku collaborators, so they can deploy and restore backups, but the app itself and its billing
   are still held in a student account. The Google Cloud project holding the OAuth client is also
   personal. If that student's accounts close, billing and sign-in both become unrecoverable.
-- **A production application does not exist yet.** Only the staging app is deployed.
 - **Custom field types are not validated on the server.** A field whose type is Number selects a
   numeric input in the browser, but a request that bypasses the browser can store text in it.
 - **Custom fields cannot be searched or sorted** the way the built-in columns can.
