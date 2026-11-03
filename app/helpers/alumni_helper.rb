@@ -36,6 +36,19 @@ module AlumniHelper
     end
   end
 
+  # T5-25: Label and value pairs for the sidebar, leaving out anything blank.
+  def alumnus_panel_details(alumnus, field_definitions)
+    built_in = [
+      [ "Email", alumnus.email ],
+      [ "Company", alumnus.company ],
+      [ "Role", alumnus.role ],
+      [ "Years Involved", alumnus.years_involved ]
+    ]
+    custom = field_definitions.map { |field| [ field.label, alumnus.custom_value(field.key) ] }
+
+    (built_in + custom).select { |_label, value| value.present? }
+  end
+
   def any_alumni_filters_applied?
     @name_filter.present? || @company_filter.present? || @role_filter.present? || @tag_filter.present?
   end

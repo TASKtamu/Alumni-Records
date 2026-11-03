@@ -1,0 +1,12 @@
+<%# T5-25: The collapsible panel. Links and forms inside stay inside the frame. %>
+<%= turbo_frame_tag "alumnus_sidebar" do %>
+  <aside class="alumnus-sidebar" data-controller="sidebar" aria-label="Details for <%= alumnus.name %>">
+    <div class="alumnus-sidebar-header">
+      <h2><%= alumnus.name %></h2>
+      <button type="button" class="alumnus-sidebar-close" data-action="sidebar#close"
+              aria-label="Collapse panel">&times;</button>
+    </div>
+
+    <%= yield %>
+  </aside>
+<% end %>

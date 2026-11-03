@@ -73,6 +73,8 @@
   </div>
 <% end %>
 
+<%= turbo_frame_tag "alumnus_sidebar" %>
+
 <%= link_to "New Alumnus", new_alumnus_path %>
 <% if signed_in? %>
   | <%= link_to "Import CSV", new_alumni_import_path %>

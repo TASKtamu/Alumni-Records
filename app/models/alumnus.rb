@@ -3,6 +3,9 @@ class Alumnus < ApplicationRecord
   has_many :taggings, dependent: :destroy
   has_many :tags, -> { alphabetical }, through: :taggings
 
+  # T5-25: Notes shown in the alumnus sidebar.
+  has_many :notes, -> { newest_first }, dependent: :destroy, inverse_of: :alumnus
+
   # T5-13: Tag names typed on the form (a list or a comma-separated string).
   # Each is attached after the record saves, creating the tag if it is new.
   attr_accessor :new_tag_names

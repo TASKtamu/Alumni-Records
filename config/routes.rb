@@ -15,6 +15,8 @@ Rails.application.routes.draw do
   post "alumni/import/cancel", to: "alumni_imports#cancel", as: :cancel_alumni_import
 
   resources :alumni do
+    # T5-25: Notes kept in the alumnus sidebar.
+    resources :notes, only: %i[ create edit update destroy ]
     collection do
       get :export
     end

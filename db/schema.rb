@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_25_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_02_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -36,6 +36,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_25_120000) do
     t.datetime "updated_at", null: false
     t.index ["key"], name: "index_field_definitions_on_key", unique: true
     t.index ["position"], name: "index_field_definitions_on_position"
+  end
+
+  create_table "notes", force: :cascade do |t|
+    t.bigint "alumnus_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["alumnus_id"], name: "index_notes_on_alumnus_id"
   end
 
   create_table "taggings", force: :cascade do |t|
@@ -65,6 +73,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_25_120000) do
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
   end
 
+  add_foreign_key "notes", "alumni"
   add_foreign_key "taggings", "alumni"
   add_foreign_key "taggings", "tags"
 end
