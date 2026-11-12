@@ -6,7 +6,7 @@
   <% end %>
 
   <% if column?("linkedin_url") %>
-    <td>
+    <td class="alumnus-linkedin">
       <% if alumnus.linkedin_url.blank? %>
         <span class="not-available">N/A</span>
       <% elsif (destination = linkedin_profile_url(alumnus.linkedin_url)) %>
@@ -76,6 +76,10 @@
             aria: { label: "Delete #{alumnus.name}" },
             data: { turbo_confirm: "Delete #{alumnus.name}? This action cannot be undone." } %>
     </td>
+  <% end %>
+
+  <%# Only the directory offers bulk deletion, so only it asks for the column. %>
+  <% if admin? && local_assigns[:selectable] %>
     <td class="bulk-selection-cell">
       <%= check_box_tag "alumnus_ids[]", alumnus.id, false,
             id: "select_alumnus_#{alumnus.id}", form: "bulk-delete-form",

@@ -768,3 +768,89 @@ textarea::placeholder {
   align-items: center;
   gap: 1rem;
 }
+
+/* ---------------------------------------------------------------------------
+   Alumni directory pane.
+
+   The records scroll inside a box of their own, so the search, the filters,
+   the column headings and the management toolbar all stay on screen however
+   many alumni or user-defined fields there are. Scoped to .records-pane
+   because .table-scroll and .alumni-table are shared with seven other pages.
+   --------------------------------------------------------------------------- */
+.table-scroll.records-pane {
+  max-height: clamp(16rem, 58vh, 40rem);
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+/* The headings ride along the top of the pane. A cell using position: sticky
+   loses its own border under border-collapse: collapse, so the rule beneath
+   the headings is drawn as an inset shadow instead. */
+.records-pane .alumni-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: white;
+  box-shadow: inset 0 -2px 0 var(--task-dark-green);
+}
+
+/* Select is the last column and stays pinned to the right edge, with Actions
+   parked immediately to its left, so reaching either one never depends on how
+   wide the table has grown. Pinning two columns to the same edge means stating
+   the outer column's width, because position: sticky cannot measure its
+   neighbour: the width is declared once here and reused as Actions' offset. */
+.records-pane .alumni-table {
+  --select-column-width: 4.5rem;
+}
+
+.records-pane .alumni-table .bulk-selection-cell,
+.records-pane .alumni-table .bulk-selection-heading {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  width: var(--select-column-width);
+  min-width: var(--select-column-width);
+  background: white;
+}
+
+.records-pane .alumni-table .alumni-actions {
+  right: var(--select-column-width);
+}
+
+/* Headings outrank the pinned body cells they scroll over. */
+.records-pane .alumni-table thead th.bulk-selection-heading,
+.records-pane .alumni-table thead th.alumni-actions {
+  z-index: 4;
+}
+
+/* T5-13: a tagged row is tinted, so the pinned cell matches it. */
+.records-pane .alumni-table tr.tagged td.bulk-selection-cell {
+  background: #e8f5ee;
+}
+
+/* Management toolbar, parked at the bottom of the viewport. */
+.alumni-toolbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1rem;
+  padding: 0.75rem 6rem 0.75rem 0; /* Right padding clears the fixed Help button. */
+  background: white;
+  border-top: 2px solid var(--task-green);
+}
+
+.alumni-toolbar .bulk-delete-form {
+  margin: 0;
+}
+
+.alumni-toolbar-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
