@@ -18,9 +18,11 @@ RSpec.describe "Alumni LinkedIn links", type: :request do
     )
   end
 
-  # Only check the LinkedIn cell, not the row's Edit/Delete links.
+  # Only check the LinkedIn cell, not the row's Edit/Delete links. Selected by
+  # class rather than position, because the columns before it differ between
+  # the directory and the record page and with the viewer's permissions.
   def linkedin_cell(record)
-    Nokogiri::HTML(response.body).at_css("tr#alumnus_#{record.id} > td:nth-child(3)")
+    Nokogiri::HTML(response.body).at_css("tr#alumnus_#{record.id} > td.alumnus-linkedin")
   end
 
   def expect_linkedin_link(record, destination: record.linkedin_url)
@@ -49,7 +51,7 @@ RSpec.describe "Alumni LinkedIn links", type: :request do
   end
 
   it "shows links on both pages for a signed-in executive" do
-    sign_in_as(email: "tasktamu@tamu.edu")
+    sign_in_as_admin(email: "tasktamu@tamu.edu")
     expect(response.body).to include("Signed in as tasktamu@tamu.edu")
 
     [ alumni_path, alumnus_path(alumnus) ].each do |path|
@@ -125,7 +127,7 @@ RSpec.describe "Alumni LinkedIn links", type: :request do
   end
 
   describe "updating a LinkedIn address" do
-    before { sign_in_as(email: "tasktamu@tamu.edu") }
+    before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
     it "shows the new link on both pages after an edit" do
       new_address = "https://www.linkedin.com/in/jane-doe-updated"

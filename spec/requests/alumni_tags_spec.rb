@@ -26,7 +26,7 @@ RSpec.describe "Alumni tags", type: :request do
   end
 
   describe "assigning tags (AC1)" do
-    before { sign_in_as(email: "tasktamu@tamu.edu") }
+    before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
     it "saves the chosen tags when updating an alumnus" do
       patch alumnus_path(bob), params: { alumnus: { tag_ids: [ "", finance.id, analyst.id ] } }
@@ -90,7 +90,7 @@ RSpec.describe "Alumni tags", type: :request do
 
   describe "managing tags from the alumni page" do
     it "links signed-in executives to Manage Tags once, without a create form" do
-      sign_in_as(email: "tasktamu@tamu.edu")
+      sign_in_as_admin(email: "tasktamu@tamu.edu")
       get alumni_path
 
       document = Nokogiri::HTML(response.body)

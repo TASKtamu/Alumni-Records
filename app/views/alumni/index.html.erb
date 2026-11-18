@@ -23,15 +23,21 @@
   <%= form.hidden_field :q, value: @query %>
 
   <%= render "autocomplete_filter", form: form, field: :name, label: "Filter by name", value: @name_filter, options: @names %>
-  <%= render "autocomplete_filter", form: form, field: :company, label: "Filter by company", value: @company_filter, options: @companies %>
-  <%= render "autocomplete_filter", form: form, field: :role, label: "Filter by role", value: @role_filter, options: @roles %>
+  <% unless restricted_fields.include?("company") %>
+    <%= render "autocomplete_filter", form: form, field: :company, label: "Filter by company", value: @company_filter, options: @companies %>
+  <% end %>
+  <% unless restricted_fields.include?("role") %>
+    <%= render "autocomplete_filter", form: form, field: :role, label: "Filter by role", value: @role_filter, options: @roles %>
+  <% end %>
 
-  <div class="tag-filter">
-    <%= form.label :tag_id, "Filter by tag" %>
-    <%= form.select :tag_id,
-          options_from_collection_for_select(@tags, :id, :name, @tag_filter),
-          { include_blank: "All tags" } %>
-  </div>
+  <% unless restricted_fields.include?("tags") %>
+    <div class="tag-filter">
+      <%= form.label :tag_id, "Filter by tag" %>
+      <%= form.select :tag_id,
+            options_from_collection_for_select(@tags, :id, :name, @tag_filter),
+            { include_blank: "All tags" } %>
+    </div>
+  <% end %>
 
   <%= form.submit "Filter" %>
   <% if any_alumni_filters_applied? %>
@@ -48,25 +54,30 @@
     <p>There are currently no alumni records to view.</p>
   <% end %>
 <% else %>
-  <div class="table-scroll" tabindex="0" role="region" aria-label="Alumni records">
+  <div class="table-scroll records-pane" tabindex="0" role="region" aria-label="Alumni records">
     <table class="alumni-table">
       <thead>
         <tr>
           <th><%= sortable_alumni_header("Name", "name") %></th>
-          <th>Email</th>
-          <th>LinkedIn</th>
-          <th><%= sortable_alumni_header("Company", "company") %></th>
-          <th><%= sortable_alumni_header("Role", "role") %></th>
-          <th>Tags</th>
-          <th>Years Involved</th>
+          <% if column?("email") %><th>Email</th><% end %>
+          <% if column?("linkedin_url") %><th>LinkedIn</th><% end %>
+          <% if column?("company") %><th><%= sortable_alumni_header("Company", "company") %></th><% end %>
+          <% if column?("role") %><th><%= sortable_alumni_header("Role", "role") %></th><% end %>
+          <% if column?("tags") %><th>Tags</th><% end %>
+          <% if column?("years_involved") %><th>Years Involved</th><% end %>
           <%= render "alumni/custom_column_headers" %>
-          <th class="alumni-actions">Actions</th>
+          <%# Actions and Select both stay pinned to the right edge, so neither
+              one depends on how wide the table has grown. %>
+          <% if admin? %>
+            <th class="alumni-actions">Actions</th>
+            <th class="bulk-selection-heading">Select</th>
+          <% end %>
         </tr>
       </thead>
 
       <tbody>
         <% @alumni.each do |alumnus| %>
-          <%= render alumnus %>
+          <%= render alumnus, selectable: true %>
         <% end %>
       </tbody>
     </table>
@@ -75,18 +86,35 @@
 
 <%= turbo_frame_tag "alumnus_sidebar" %>
 
-<%= link_to "New Alumnus", new_alumnus_path %>
-<% if signed_in? %>
-  | <%= link_to "Import CSV", new_alumni_import_path %>
-  | <%= link_to "Manage Tags", tags_path %>
-  | <%= link_to "Manage Fields", field_definitions_path %>
-  | <%= link_to "Export XLSX",
-    export_alumni_path(
-      q: @query,
-      sort: @sort,
-      name: @name_filter,
-      company: @company_filter,
-      role: @role_filter,
-      tag_id: @tag_filter
-    ) %>
+<%# The management controls stay on screen at the bottom of the directory, so
+    reaching them does not mean scrolling past every record. %>
+<% if admin? %>
+  <div class="alumni-toolbar">
+    <% if @alumni.any? %>
+      <%= form_with url: confirm_bulk_destroy_alumni_path,
+                    method: :post,
+                    id: "bulk-delete-form",
+                    class: "bulk-delete-form",
+                    data: { turbo: false } do %>
+        <%= submit_tag "Review deletion", class: "admin-button" %>
+      <% end %>
+    <% end %>
+
+    <nav class="alumni-toolbar-links" aria-label="Alumni management">
+      <%= link_to "New Alumnus", new_alumnus_path %>
+      <%= link_to "Import CSV", new_alumni_import_path %>
+      <%= link_to "Manage Tags", tags_path %>
+      <%= link_to "Manage Fields", field_definitions_path %>
+      <%= link_to "Manage Administrators", admin_emails_path %>
+      <%= link_to "Export XLSX",
+        export_alumni_path(
+          q: @query,
+          sort: @sort,
+          name: @name_filter,
+          company: @company_filter,
+          role: @role_filter,
+          tag_id: @tag_filter
+        ) %>
+    </nav>
+  </div>
 <% end %>

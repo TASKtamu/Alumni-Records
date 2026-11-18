@@ -2,11 +2,14 @@
 # "Phone Number", without a developer and without a deploy. Managing fields is
 # an executive action, so every action here requires signing in.
 class FieldDefinitionsController < ApplicationController
-  before_action :require_sign_in
+  before_action :require_admin
   before_action :set_field_definition, only: %i[ edit update destroy ]
 
   def index
     @field_definitions = FieldDefinition.ordered
+    # T5-24: For the directory preview.
+    @hidden_keys = HiddenField::AUDIENCES.index_with { |audience| HiddenField.keys_for(audience) }
+    @preview_alumni = Alumnus.sorted_by("name").includes(:tags).limit(5)
   end
 
   def new

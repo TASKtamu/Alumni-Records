@@ -2,8 +2,13 @@
   <p class="note-body"><%= note.body %></p>
   <div class="note-meta">
     Updated <%= time_ago_in_words(note.updated_at) %> ago
-    <%= link_to "Edit", edit_alumnus_note_path(note.alumnus, note) %>
-    <%= button_to "Delete", alumnus_note_path(note.alumnus, note), method: :delete, class: "note-delete",
-          data: { turbo_confirm: "Delete this note? This action cannot be undone." } %>
+
+    <% if admin? %>
+      <%= link_to "Edit", edit_alumnus_note_path(note.alumnus, note) %>
+      <%= button_to "Delete", alumnus_note_path(note.alumnus, note),
+            method: :delete,
+            class: "note-delete",
+            data: { turbo_confirm: "Delete this note? This action cannot be undone." } %>
+    <% end %>
   </div>
 </li>

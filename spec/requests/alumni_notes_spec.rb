@@ -33,16 +33,16 @@ RSpec.describe "Alumni notes", type: :request do
       expect(page.at_css("turbo-frame#alumnus_sidebar")).not_to be_nil
     end
 
-    it "gives signed-in executives a Notes link in the Actions column" do
-      sign_in_as(email: "tasktamu@tamu.edu")
+    it "gives signed-in executives a Details link in the Actions column" do
+      sign_in_as_admin(email: "tasktamu@tamu.edu")
       get alumni_path
 
       link = page.at_css("#alumnus_#{zoe.id} .alumni-actions a[data-turbo-frame='alumnus_sidebar']")
-      expect(link.text).to eq("Notes")
+      expect(link.text).to eq("Details")
       expect(link["href"]).to eq(alumnus_path(zoe))
     end
 
-    it "hides the Notes link from visitors who are not signed in" do
+    it "hides the Details link from visitors who are not signed in" do
       get alumni_path
 
       expect(page.at_css("#alumnus_#{zoe.id} .alumni-actions a[data-turbo-frame]")).to be_nil
@@ -64,14 +64,14 @@ RSpec.describe "Alumni notes", type: :request do
       get alumnus_path(zoe)
       expect(page.at_css(".alumnus-details").text).not_to include("979-555-0100")
 
-      sign_in_as(email: "tasktamu@tamu.edu")
+      sign_in_as_admin(email: "tasktamu@tamu.edu")
       get alumnus_path(zoe)
       expect(page.at_css(".alumnus-details").text).to include("979-555-0100")
     end
   end
 
   describe "adding and editing notes (AC2, AC5)" do
-    before { sign_in_as(email: "tasktamu@tamu.edu") }
+    before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
     it "saves a new note on the selected alumnus only" do
       post alumnus_notes_path(zoe), params: { note: { body: "Open to mentoring" } }
@@ -127,7 +127,7 @@ RSpec.describe "Alumni notes", type: :request do
   end
 
   describe "deleting notes" do
-    before { sign_in_as(email: "tasktamu@tamu.edu") }
+    before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
     let!(:note) { zoe.notes.create!(body: "Open to mentoring") }
 
@@ -156,7 +156,7 @@ RSpec.describe "Alumni notes", type: :request do
   end
 
   describe "reopening a record (AC3, AC5)" do
-    before { sign_in_as(email: "tasktamu@tamu.edu") }
+    before { sign_in_as_admin(email: "tasktamu@tamu.edu") }
 
     it "shows the saved notes for that record and no other" do
       zoe.notes.create!(body: "Zoe's note")

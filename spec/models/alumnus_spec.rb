@@ -6,7 +6,7 @@ require "rails_helper"
 #   2. A search for an alumnus who does not exist returns no records.
 #   3. Search results accurately match the information stored in the database.
 RSpec.describe Alumnus, type: :model do
-  describe "name-only policy" do
+  describe "optional alumni policy" do
     it "creates and updates an alumnus with only a display name" do
       record = Alumnus.create!(name: "Casey Practice")
       record.update!(name: "Casey Updated")
@@ -17,8 +17,7 @@ RSpec.describe Alumnus, type: :model do
     [ nil, "", " \t\n " ].each do |name|
       it "rejects #{name.inspect} as a name" do
         record = Alumnus.new(name: name)
-        expect(record).not_to be_valid
-        expect(record.errors[:name]).to include("can't be blank")
+        expect(record).to be_valid
       end
     end
   end

@@ -1,0 +1,65 @@
+
+<% content_for :title, "Manage Administrators" %>
+
+<h1>Manage Administrators</h1>
+
+<p>
+  Add or remove TASK members who have permission to manage alumni records.
+</p>
+
+<h2>Add Administrator</h2>
+
+<%= form_with model: @admin_email, class: "alumni-form" do |form| %>
+  <% if @admin_email.errors.any? %>
+    <div class="validation-errors">
+      <% @admin_email.errors.full_messages.each do |message| %>
+        <p><%= message %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :email, "TAMU Email Address" %>
+    <%= form.email_field :email, placeholder: "example@tamu.edu", required: true %>
+  </div>
+
+  <%= form.submit "Add Administrator" %>
+<% end %>
+
+<h2>Current Administrators</h2>
+
+<div class="table-scroll" tabindex="0" role="region" aria-label="Current administrators">
+  <table class="alumni-table">
+    <thead>
+      <tr>
+        <th>Email</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% @admin_emails.each do |admin_email| %>
+        <tr>
+          <td><%= admin_email.email %></td>
+          <td>
+            <% if admin_email.email == current_user.email.downcase %>
+              Current User
+            <% elsif @admin_emails.size == 1 %>
+              Last Administrator
+            <% else %>
+              <%= button_to "Remove", admin_email_path(admin_email),
+                    method: :delete,
+                    data: {
+                      turbo_confirm: "Remove administrative access for #{admin_email.email}?"
+                    } %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  <%= link_to "Back to Alumni Records", alumni_path %>
+</p>

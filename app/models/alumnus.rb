@@ -11,8 +11,6 @@ class Alumnus < ApplicationRecord
   attr_accessor :new_tag_names
   after_save :attach_new_tags
 
-  validates :name, presence: true
-
   # T5-26: Values for user-defined fields, held in one jsonb column keyed by
   # FieldDefinition#key, so adding a field never changes the table.
   #
@@ -34,16 +32,20 @@ class Alumnus < ApplicationRecord
     custom_data[key.to_s]
   end
 
+  SEARCHABLE_COLUMNS = %w[name email company role].freeze
+
   # T5-5: Case-insensitive search across the fields a TASK member would use to
   # recognize an alumnus. A blank query returns every record so the directory
-  # is shown unfiltered.
-  scope :search, ->(query) {
+  # is shown unfiltered. T5-24: Columns in excluding are not searched, so a query
+  # cannot be used to test what a restricted field contains.
+  scope :search, ->(query, excluding: []) {
     next all if query.blank?
 
     pattern = "%#{query.strip}%"
     where(
-      "name ILIKE :q OR email ILIKE :q OR company ILIKE :q OR role ILIKE :q",
-      q: pattern
+      (SEARCHABLE_COLUMNS - excluding)
+        .map { |column| arel_table[column].matches(pattern) }
+        .reduce(:or)
     )
   }
 

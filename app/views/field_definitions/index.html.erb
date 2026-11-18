@@ -7,6 +7,10 @@
   a developer or a new version of the site.
 </p>
 
+<%= render "column_preview" %>
+
+<h2>Fields</h2>
+
 <p><%= link_to "Add a field", new_field_definition_path %></p>
 
 <% if @field_definitions.any? %>
@@ -16,7 +20,7 @@
         <tr>
           <th scope="col">Field</th>
           <th scope="col">Type</th>
-          <th scope="col">Visible to</th>
+          <th scope="col">Members</th>
           <th scope="col">Actions</th>
         </tr>
       </thead>
@@ -25,7 +29,7 @@
           <tr id="<%= dom_id field %>">
             <td><%= field.label %></td>
             <td><%= field.field_type.capitalize %></td>
-            <td><%= field.executive_only? ? "Executives only" : "Everyone" %></td>
+            <td><%= field.executive_only? ? "Hidden" : "Shown" %></td>
             <td>
               <%= link_to "Edit", edit_field_definition_path(field) %>
               <%= button_to "Delete", field_definition_path(field), method: :delete,

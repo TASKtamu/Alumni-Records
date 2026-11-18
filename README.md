@@ -318,10 +318,6 @@ push and every pull request:
 
 The test job runs against a PostgreSQL service container.
 
-> **GitHub Actions is currently disabled for the course organization, so this workflow does not
-> run.** Until it is re-enabled, the four checks above are run locally before a merge, and their
-> results are recorded with the release evidence.
-
 **Continuous deployment.** Deploys are performed manually from the Heroku **Deploy** tab so that a
 release is always a deliberate action. Database migrations run automatically in the release phase.
 

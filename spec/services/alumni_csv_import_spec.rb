@@ -103,17 +103,20 @@ RSpec.describe AlumniCsvImport do
       )
     end
 
-    it "requires a name only when a new row is included" do
+    it "allows new alumni without a name" do
       excluded = importer("Company\nPractice Co\n")
       expect(excluded.review.errors).to be_empty
 
       included = importer("Company\nPractice Co\n", decisions: { "without_email" => "1" })
-      expect(included.review.errors).to include("Row 2: Name can't be blank")
-      expect { confirm(included) }.to raise_error(described_class::Error, /Name can't be blank/)
+      expect(included.review.errors).to be_empty
+
+      expect { confirm(included) }.to change(Alumnus, :count).by(1)
+      expect(Alumnus.last.company).to eq("Practice Co")
+      expect(Alumnus.last.name).to be_nil
 
       skipped_email = importer("Email\nnew@example.com\n", decisions: { "rows" => { "2" => "skip" } })
       expect(confirm(skipped_email).skipped).to eq(1)
-      expect(Alumnus.count).to eq(0)
+      expect(Alumnus.count).to eq(1)
     end
 
     it "maps existing custom fields, ignores columns, and avoids unused field definitions" do
