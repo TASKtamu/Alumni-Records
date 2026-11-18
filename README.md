@@ -427,10 +427,3 @@ November 23.
 - **Course:** CSCE 431 Software Engineering, Texas A&M University
 - **Docker image:** `paulinewade/csce431:sp26v1`
 
-### AI Use
-
-- Claude (Anthropic) was used during development to assist with code review, test design,
-  documentation and debugging. All generated code and documentation was reviewed, tested and
-  accepted by the team before being merged.
-- *(Team: add any other AI tools used, such as code completion assistants, and what they were used
-  for, or state that none were used.)*
