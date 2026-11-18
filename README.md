@@ -76,7 +76,7 @@ This code has been run and tested on:
 | Component | Version |
 |---|---|
 | Ruby | 3.4.6 |
-| Rails | 8.0.5.1 |
+| Rails | 8.1.4.1 |
 | PostgreSQL | Heroku Postgres (production), class Docker image (local) |
 | Puma | 8.0.2 |
 | Ruby gems | Listed in `Gemfile` and pinned in `Gemfile.lock` |
@@ -102,7 +102,7 @@ Main libraries used by the application. The full list with exact versions is in 
 
 | Library | Version | Purpose |
 |---|---|---|
-| `rails` | 8.0.5.1 | Web application framework |
+| `rails` | 8.1.4.1 | Web application framework |
 | `pg` | 1.6.3 | PostgreSQL adapter |
 | `puma` | 8.0.2 | Web server |
 | `omniauth-google-oauth2` | 1.2.3 | Google OAuth 2.0 sign-in |
@@ -328,7 +328,7 @@ release is always a deliberate action. Database migrations run automatically in 
 | Staging app | https://task-staging-d0b090ab9d94.herokuapp.com/ | Heroku dashboard |
 | Production app | https://task-alumni-records-192215e708c5.herokuapp.com/ | Heroku dashboard |
 | Ruby | 3.4.6 | `.ruby-version` |
-| Rails | 8.0.5.1 | `Gemfile.lock` |
+| Rails | 8.1.4.1 | `Gemfile.lock` |
 | Database | Heroku Postgres | Heroku, Resources tab |
 | Web server | Puma | `Procfile` |
 | Sign-in | Google OAuth 2.0, `tamu.edu` only | Google Cloud Console |
@@ -341,13 +341,18 @@ Google Cloud Console.
 
 ## Known Limitations
 
-- **Any `tamu.edu` account that signs in has full editing access.** The application does not yet
-  distinguish a TASK executive from any other student at the university. Restricting this to an
-  approved list is tracked as story T5-28 and is not implemented.
-- **Ownership has not been transferred to TASK.** The TASK account and every team member are
-  Heroku collaborators, so they can deploy and restore backups, but the app itself and its billing
-  are still held in a student account. The Google Cloud project holding the OAuth client is also
-  personal. If that student's accounts close, billing and sign-in both become unrecoverable.
+- **Sign-in depends on a Google Cloud project that TASK does not own.** The OAuth client lives in
+  a personal Google Cloud project. If that account closes or the credentials are revoked, nobody
+  can sign in to either application until a new OAuth client is registered under a
+  TASK-controlled account and `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are replaced. Public
+  browsing keeps working; administrative access does not. Transfer is tracked and outstanding.
+- **The source repository is not owned by TASK.** The code is held in the course GitHub
+  organization, which TASK cannot access. Transferring it, or creating a TASK-owned repository
+  and reconnecting Heroku, is outstanding.
+- **The TASK organizational address cannot sign in.** `tasktamu@tamu.edu` owns the Heroku
+  application but has no Google identity, so administrative access is held by approved individual
+  `tamu.edu` accounts. Add an incoming officer at `/admin_emails` before removing an outgoing
+  one; the application refuses to remove the last remaining administrator.
 - **Custom field types are not validated on the server.** A field whose type is Number selects a
   numeric input in the browser, but a request that bypasses the browser can store text in it.
 - **Custom fields cannot be searched or sorted** the way the built-in columns can.
@@ -384,8 +389,13 @@ External references:
 Members and executives should first open the in-app **Help** menu, which has step-by-step guides
 for both roles.
 
-Issues with the application itself should be reported through the GitHub issue tracker:
-https://github.com/FA26-CSCE431-software-engineering/TASK-501/issues
+Problems with the application should be reported by email to the maintainer named under
+[Contact](#contact). Note what you were doing, what you expected, what happened instead, and the
+time it happened. For an outage, the Heroku **Activity** tab shows whether a recent release caused
+it.
+
+While the repository is held in the course GitHub organization, TASK cannot open its issue
+tracker, so email is the supported reporting channel.
 
 **Course support for this project ends on November 23, 2026.** Until that date, the team named
 below is available to answer questions, fix defects, and walk a TASK officer through any procedure
@@ -413,10 +423,3 @@ November 23.
 - **Course:** CSCE 431 Software Engineering, Texas A&M University
 - **Docker image:** `paulinewade/csce431:sp26v1`
 
-### AI Use
-
-- Claude (Anthropic) was used during development to assist with code review, test design,
-  documentation and debugging. All generated code and documentation was reviewed, tested and
-  accepted by the team before being merged.
-- *(Team: add any other AI tools used, such as code completion assistants, and what they were used
-  for, or state that none were used.)*
