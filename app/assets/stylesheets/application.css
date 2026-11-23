@@ -829,6 +829,7 @@ textarea::placeholder {
   background: #e8f5ee;
 }
 
+
 /* Management toolbar, parked at the bottom of the viewport. */
 .alumni-toolbar {
   position: sticky;
@@ -838,22 +839,34 @@ textarea::placeholder {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1.5rem;
+  min-height: 3.9rem;
   margin-top: 1rem;
-  padding: 0.75rem 6rem 0.75rem 0; 
+  padding: 0.75rem 0;
   background: white;
   border-top: 2px solid var(--task-green);
 }
 
-.alumni-toolbar .bulk-delete-form {
-  margin: 0;
-}
-
+/* Keep management links on the left. */
 .alumni-toolbar-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1.25rem;
 }
+
+/* Keep Review deletion on the far right. */
+.alumni-toolbar .bulk-delete-form {
+  margin: 0 0 0 auto;
+  flex-shrink: 0;
+}
+
+/* Make Review deletion more compact. */
+.alumni-toolbar .bulk-delete-form .admin-button {
+  min-height: 0;
+  padding: 8px 14px;
+  line-height: 1.2;
+}
+
 
 
 /* Collapsible Actions and Select columns */
@@ -1081,4 +1094,57 @@ form:has(> .text-action-button) {
 .inline-actions form {
   display: inline;
   margin: 0;
+}
+
+/* Make room for the Select all / Clear all heading. */
+.records-pane .alumni-table {
+  --select-column-width: 6.5rem;
+}
+
+/* Style bulk selection like a sortable column heading. */
+.select-all-toggle,
+.select-all-toggle:hover,
+.select-all-toggle:focus-visible {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--task-blue);
+  font: inherit;
+  font-weight: bold;
+  text-decoration: underline;
+  text-underline-offset: 2.6px;
+  cursor: pointer;
+}
+
+.select-all-toggle:hover {
+  color: var(--task-dark-green);
+}
+
+.select-all-toggle:focus-visible {
+  outline: 2px solid var(--task-blue);
+  outline-offset: 3px;
+}
+
+/* Position Review deletion at the far right of the toolbar. */
+.alumni-toolbar .bulk-delete-form {
+  margin-left: auto;
+}
+
+/* Hide Review deletion when Actions is collapsed. */
+.alumni-toolbar .bulk-delete-form[hidden] {
+  display: none;
+}
+
+/* Disabled appearance when nothing is selected. */
+.alumni-toolbar .admin-button:disabled {
+  background: #d6d6d6;
+  border-color: #d6d6d6;
+  color: #666;
+  box-shadow: none;
+  opacity: 1;
+  cursor: not-allowed;
 }

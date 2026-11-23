@@ -86,10 +86,15 @@
 
   <%# Only the directory offers bulk deletion, so only it asks for the column. %>
   <% if admin? && local_assigns[:selectable] %>
-    <td class="bulk-selection-cell">
+    <td class="bulk-selection-cell">  
       <%= check_box_tag "alumnus_ids[]", alumnus.id, false,
-            id: "select_alumnus_#{alumnus.id}", form: "bulk-delete-form",
-            aria: { label: "Select #{alumnus.name} for deletion" } %>
+            id: "select_alumnus_#{alumnus.id}",
+            form: "bulk-delete-form",
+            aria: { label: "Select #{alumnus.name} for deletion" },
+            data: {
+              alumni_columns_target: "checkbox",
+              action: "change->alumni-columns#updateSelection"
+            } %>
     </td>
   <% end %>
 </tr>
