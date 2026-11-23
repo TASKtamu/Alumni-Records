@@ -45,76 +45,112 @@
   <% end %>
 <% end %>
 
-<% if @alumni.empty? %>
-  <% if @query.present? %>
-    <p>No alumni records matching "<%= @query %>" were found.</p>
-  <% elsif any_alumni_filters_applied? %>
-    <p>No alumni records matching the selected filters were found.</p>
+<div data-controller="alumni-columns">
+  <% if @alumni.empty? %>
+    <% if @query.present? %>
+      <p>No alumni records matching "<%= @query %>" were found.</p>
+    <% elsif any_alumni_filters_applied? %>
+      <p>No alumni records matching the selected filters were found.</p>
+    <% else %>
+      <p>There are currently no alumni records to view.</p>
+    <% end %>
   <% else %>
-    <p>There are currently no alumni records to view.</p>
-  <% end %>
-<% else %>
-  <div class="table-scroll records-pane" tabindex="0" role="region" aria-label="Alumni records">
-    <table class="alumni-table">
-      <thead>
-        <tr>
-          <th><%= sortable_alumni_header("Name", "name") %></th>
-          <% if column?("email") %><th>Email</th><% end %>
-          <% if column?("linkedin_url") %><th>LinkedIn</th><% end %>
-          <% if column?("company") %><th><%= sortable_alumni_header("Company", "company") %></th><% end %>
-          <% if column?("role") %><th><%= sortable_alumni_header("Role", "role") %></th><% end %>
-          <% if column?("tags") %><th>Tags</th><% end %>
-          <% if column?("years_involved") %><th>Years Involved</th><% end %>
-          <%= render "alumni/custom_column_headers" %>
-          <%# Actions and Select both stay pinned to the right edge, so neither
-              one depends on how wide the table has grown. %>
-          <% if admin? %>
-            <th class="alumni-actions">Actions</th>
-            <th class="bulk-selection-heading">Select</th>
-          <% end %>
-        </tr>
-      </thead>
-
-      <tbody>
-        <% @alumni.each do |alumnus| %>
-          <%= render alumnus, selectable: true %>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-<% end %>
-
-<%= turbo_frame_tag "alumnus_sidebar" %>
-
-<%# The management controls stay on screen at the bottom of the directory, so
-    reaching them does not mean scrolling past every record. %>
-<% if admin? %>
-  <div class="alumni-toolbar">
-    <% if @alumni.any? %>
-      <%= form_with url: confirm_bulk_destroy_alumni_path,
-                    method: :post,
-                    id: "bulk-delete-form",
-                    class: "bulk-delete-form",
-                    data: { turbo: false } do %>
-        <%= submit_tag "Review deletion", class: "admin-button" %>
-      <% end %>
+    <% if admin? %>
+      <div class="alumni-table-controls">
+        <button type="button"
+                class="alumni-columns-toggle"
+                data-alumni-columns-target="button"
+                data-action="click->alumni-columns#toggle"
+                aria-expanded="false">
+          <span data-alumni-columns-target="label">Show actions</span>
+          <span data-alumni-columns-target="icon" aria-hidden="true">∨</span>
+        </button>
+      </div>
     <% end %>
 
-    <nav class="alumni-toolbar-links" aria-label="Alumni management">
-      <%= link_to "New Alumnus", new_alumnus_path %>
-      <%= link_to "Import CSV", new_alumni_import_path %>
-      <%= link_to "Manage Tags", tags_path %>
-      <%= link_to "Manage Fields", field_definitions_path %>
-      <%= link_to "Manage Administrators", admin_emails_path %>
-      <%= link_to "Export XLSX",
-        export_alumni_path(
-          q: @query,
-          sort: @sort,
-          name: @name_filter,
-          company: @company_filter,
-          role: @role_filter,
-          tag_id: @tag_filter
-        ) %>
-    </nav>
-  </div>
-<% end %>
+    <div class="table-scroll records-pane"
+          tabindex="0"
+          role="region"
+          aria-label="Alumni records">
+      <table class="alumni-table actions-collapsed"
+          data-alumni-columns-target="table"
+          data-controller="truncated-values">
+        <thead>
+          <tr>
+            <th><%= sortable_alumni_header("Name", "name") %></th>
+            <% if column?("email") %><th>Email</th><% end %>
+            <% if column?("linkedin_url") %><th>LinkedIn</th><% end %>
+            <% if column?("company") %><th><%= sortable_alumni_header("Company", "company") %></th><% end %>
+            <% if column?("role") %><th><%= sortable_alumni_header("Role", "role") %></th><% end %>
+            <% if column?("tags") %><th>Tags</th><% end %>
+            <% if column?("years_involved") %><th>Years Involved</th><% end %>
+            <%= render "alumni/custom_column_headers" %>
+            <%# Actions and Select both stay pinned to the right edge, so neither
+                one depends on how wide the table has grown. %>
+            <% if admin? %>
+              <th class="alumni-actions">Actions</th>
+              <th class="bulk-selection-heading">
+                <button type="button"
+                        class="select-all-toggle"
+                        data-alumni-columns-target="selectAll"
+                        data-action="click->alumni-columns#toggleAll"
+                        aria-pressed="false">
+                  Select all
+                </button>
+              </th>
+            <% end %>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% @alumni.each do |alumnus| %>
+            <%= render alumnus, selectable: true %>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+
+  <%= turbo_frame_tag "alumnus_sidebar" %>
+
+  <%# The management controls stay on screen at the bottom of the directory, so
+      reaching them does not mean scrolling past every record. %>
+  <% if admin? %>
+    <div class="alumni-toolbar">
+      <nav class="alumni-toolbar-links" aria-label="Alumni management">
+        <%= link_to "New Alumnus", new_alumnus_path %>
+        <%= link_to "Manage Tags", tags_path %>
+        <%= link_to "Manage Fields", field_definitions_path %>
+        <%= link_to "Manage Administrators", admin_emails_path %>
+        <%= link_to "Import CSV", new_alumni_import_path %>
+        <%= link_to "Export XLSX",
+          export_alumni_path(
+            q: @query,
+            sort: @sort,
+            name: @name_filter,
+            company: @company_filter,
+            role: @role_filter,
+            tag_id: @tag_filter
+          ) %>
+      </nav>
+
+      <% if @alumni.any? %>
+        <%= form_with url: confirm_bulk_destroy_alumni_path,
+                      method: :post,
+                      id: "bulk-delete-form",
+                      class: "bulk-delete-form",
+                      data: {
+                        turbo: false,
+                        alumni_columns_target: "reviewForm"
+                      },
+                      html: { hidden: true } do %>
+          <%= submit_tag "Review deletion",
+                class: "admin-button",
+                disabled: true,
+                data: { alumni_columns_target: "reviewSubmit" } %>
+        <% end %>
+      <% end %>
+
+    </div>
+  <% end %>
+</div> <%# Closes alumni-columns controller wrapper %>

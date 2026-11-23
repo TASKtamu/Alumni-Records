@@ -30,9 +30,10 @@
             <td><%= field.label %></td>
             <td><%= field.field_type.capitalize %></td>
             <td><%= field.executive_only? ? "Hidden" : "Shown" %></td>
-            <td>
+            <td class="inline-actions">
               <%= link_to "Edit", edit_field_definition_path(field) %>
               <%= button_to "Delete", field_definition_path(field), method: :delete,
+                    class: "text-action-button",
                     aria: { label: "Delete field #{field.label}" },
                     data: { turbo_confirm: "Delete \"#{field.label}\"? Every value saved under it will also be deleted. This action cannot be undone." } %>
             </td>
