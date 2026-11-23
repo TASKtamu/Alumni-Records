@@ -839,7 +839,7 @@ textarea::placeholder {
   align-items: center;
   gap: 0.75rem 1.5rem;
   margin-top: 1rem;
-  padding: 0.75rem 6rem 0.75rem 0; /* Right padding clears the fixed Help button. */
+  padding: 0.75rem 6rem 0.75rem 0; 
   background: white;
   border-top: 2px solid var(--task-green);
 }
@@ -853,4 +853,51 @@ textarea::placeholder {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1.25rem;
+}
+
+
+/* Collapsible Actions and Select columns */
+.alumni-table-controls {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.2rem;
+  
+}
+
+.table-scroll.records-pane {
+  margin-top: 0.25rem;
+}
+
+.alumni-columns-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+  color: var(--task-blue);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.alumni-columns-toggle:hover {
+  background: #f5f5f5;
+  color: var(--task-blue);
+}
+
+.alumni-columns-toggle:focus-visible {
+  outline: 2px solid var(--task-blue);
+  outline-offset: 2px;
+}
+
+/* Remove both columns from the layout when collapsed. */
+.records-pane .alumni-table.actions-collapsed .alumni-actions,
+.records-pane .alumni-table.actions-collapsed .bulk-selection-heading,
+.records-pane .alumni-table.actions-collapsed .bulk-selection-cell {
+  display: none;
 }

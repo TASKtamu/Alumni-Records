@@ -54,33 +54,52 @@
     <p>There are currently no alumni records to view.</p>
   <% end %>
 <% else %>
-  <div class="table-scroll records-pane" tabindex="0" role="region" aria-label="Alumni records">
-    <table class="alumni-table">
-      <thead>
-        <tr>
-          <th><%= sortable_alumni_header("Name", "name") %></th>
-          <% if column?("email") %><th>Email</th><% end %>
-          <% if column?("linkedin_url") %><th>LinkedIn</th><% end %>
-          <% if column?("company") %><th><%= sortable_alumni_header("Company", "company") %></th><% end %>
-          <% if column?("role") %><th><%= sortable_alumni_header("Role", "role") %></th><% end %>
-          <% if column?("tags") %><th>Tags</th><% end %>
-          <% if column?("years_involved") %><th>Years Involved</th><% end %>
-          <%= render "alumni/custom_column_headers" %>
-          <%# Actions and Select both stay pinned to the right edge, so neither
-              one depends on how wide the table has grown. %>
-          <% if admin? %>
-            <th class="alumni-actions">Actions</th>
-            <th class="bulk-selection-heading">Select</th>
-          <% end %>
-        </tr>
-      </thead>
+  <div data-controller="alumni-columns">
+    <% if admin? %>
+      <div class="alumni-table-controls">
+        <button type="button"
+                class="alumni-columns-toggle"
+                data-alumni-columns-target="button"
+                data-action="click->alumni-columns#toggle"
+                aria-expanded="false">
+          <span data-alumni-columns-target="label">Show actions</span>
+          <span data-alumni-columns-target="icon" aria-hidden="true">⌄</span>
+        </button>
+      </div>
+    <% end %>
 
-      <tbody>
-        <% @alumni.each do |alumnus| %>
-          <%= render alumnus, selectable: true %>
-        <% end %>
-      </tbody>
-    </table>
+    <div class="table-scroll records-pane"
+         tabindex="0"
+         role="region"
+         aria-label="Alumni records">
+      <table class="alumni-table actions-collapsed"
+             data-alumni-columns-target="table">
+        <thead>
+          <tr>
+            <th><%= sortable_alumni_header("Name", "name") %></th>
+            <% if column?("email") %><th>Email</th><% end %>
+            <% if column?("linkedin_url") %><th>LinkedIn</th><% end %>
+            <% if column?("company") %><th><%= sortable_alumni_header("Company", "company") %></th><% end %>
+            <% if column?("role") %><th><%= sortable_alumni_header("Role", "role") %></th><% end %>
+            <% if column?("tags") %><th>Tags</th><% end %>
+            <% if column?("years_involved") %><th>Years Involved</th><% end %>
+            <%= render "alumni/custom_column_headers" %>
+            <%# Actions and Select both stay pinned to the right edge, so neither
+                one depends on how wide the table has grown. %>
+            <% if admin? %>
+              <th class="alumni-actions">Actions</th>
+              <th class="bulk-selection-heading">Select</th>
+            <% end %>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% @alumni.each do |alumnus| %>
+            <%= render alumnus, selectable: true %>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
   </div>
 <% end %>
 
