@@ -22,17 +22,29 @@ module AlumniHelper
     nil
   end
 
-  # T5-7: Builds the clickable column header for sorting alumni records
-  # alphabetically, similar to sorting by a column in a file browser.
-  # Clicking the active column again reverts to chronological (insertion)
-  # order rather than reversing the sort.
+  # T5-7: Builds the clickable column header for sorting alumni records,
+  # similar to sorting by a column in a file browser. Each click moves the
+  # column one step along: unsorted, then ascending, then descending, then back
+  # to chronological (insertion) order.
   def sortable_alumni_header(label, column)
     active = @sort == column
-    target_sort = active ? nil : column
-    link_params = request.query_parameters.merge(sort: target_sort).compact
+    descending = active && @dir == "desc"
+
+    target_sort, target_dir =
+      if descending
+        [ nil, nil ]
+      elsif active
+        [ column, "desc" ]
+      else
+        [ column, nil ]
+      end
+
+    link_params = request.query_parameters.merge(sort: target_sort, dir: target_dir).compact
 
     link_to alumni_path(link_params) do
-      active ? "#{label} ▲" : label
+      next label unless active
+
+      "#{label} #{descending ? "▼" : "▲"}"
     end
   end
 

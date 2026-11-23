@@ -49,15 +49,36 @@ class Alumnus < ApplicationRecord
     )
   }
 
-  # T5-7: Columns a user can click to sort the alumni table alphabetically,
-  # like sorting by a column in a file browser.
-  SORTABLE_COLUMNS = %w[name company role].freeze
+  # T5-7: Columns a user can click to sort the alumni table, like sorting by a
+  # column in a file browser. The text columns sort alphabetically;
+  # years_involved sorts by the year the member joined.
+  SORTABLE_COLUMNS = %w[name company role years_involved].freeze
 
-  # T5-7: Alphabetical sort when a sortable column is requested; otherwise
-  # fall back to chronological (insertion) order.
-  scope :sorted_by, ->(column) {
-    if SORTABLE_COLUMNS.include?(column)
-      order(Arel.sql("LOWER(#{column}) ASC"))
+  # Directions a sort may run in. Whitelisted because the value is interpolated
+  # into raw SQL below, so it must never arrive straight from a query string.
+  SORT_DIRECTIONS = %w[asc desc].freeze
+
+  # The year a member joined, read out of years_involved. That column is free
+  # text and two writers fill it in different shapes: the form asks for a list
+  # ("2021, 2022") and CSV import builds a range ("2018 - 2022"). Both open with
+  # the joining year, so sorting reads the first year the value mentions and
+  # ignores the rest. Anything without a year reads as NULL and sorts last.
+  JOIN_YEAR = "substring(years_involved from '[0-9]{4}')::integer".freeze
+
+  # T5-7: Sorted when a sortable column is requested; otherwise fall back to
+  # chronological (insertion) order. Blank values sort last in both directions:
+  # a missing year is neither older nor newer than a recorded one, and a screen
+  # that opens with a block of blank rows reads as a fault rather than a sort.
+  # The column is checked inside each branch rather than in an early return, so
+  # that it is plain -- to a reader and to Brakeman -- that nothing reaches the
+  # SQL below without passing the whitelist first.
+  scope :sorted_by, ->(column, direction = nil) {
+    dir = SORT_DIRECTIONS.include?(direction) ? direction.upcase : "ASC"
+
+    if column == "years_involved"
+      order(Arel.sql("#{JOIN_YEAR} #{dir} NULLS LAST"))
+    elsif SORTABLE_COLUMNS.include?(column)
+      order(Arel.sql("LOWER(NULLIF(#{column}, '')) #{dir} NULLS LAST"))
     else
       order(:created_at)
     end
