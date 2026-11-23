@@ -73,7 +73,8 @@
          role="region"
          aria-label="Alumni records">
       <table class="alumni-table actions-collapsed"
-             data-alumni-columns-target="table">
+          data-alumni-columns-target="table"
+          data-controller="truncated-values">
         <thead>
           <tr>
             <th><%= sortable_alumni_header("Name", "name") %></th>

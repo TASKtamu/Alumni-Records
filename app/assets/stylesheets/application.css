@@ -924,3 +924,118 @@ textarea::placeholder {
   border-radius: 2px;
 }
 
+
+/* Limit long alumni values without changing their stored contents. */
+.records-pane .truncated-value {
+  display: block;
+  width: max-content;
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Give LinkedIn URLs a little more room. */
+.records-pane .alumnus-linkedin .truncated-value {
+  max-width: 280px;
+}
+
+/* Expand controls for truncated alumni values. */
+.records-pane .alumni-table td.has-truncated-value {
+  position: relative;
+  padding-right: 28px;
+}
+
+.records-pane .truncated-value.is-truncated {
+  cursor: pointer;
+}
+
+.records-pane .truncated-value.is-truncated:focus-visible {
+  outline: 2px solid var(--task-blue);
+  outline-offset: 2px;
+}
+
+/* Expand button is hidden until the cell is hovered or focused. */
+.records-pane .expand-value-button {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 0;
+  margin: 0;
+  padding: 2px;
+  border: none;
+  background: transparent;
+  color: var(--task-blue);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+/* Show expand icon on hover or when navigating by keyboard. */
+.records-pane td.has-truncated-value:hover .expand-value-button,
+.records-pane td.has-truncated-value:has(.expand-value-button:focus-visible) .expand-value-button {
+  opacity: 1;
+}
+
+.records-pane .expand-value-button:hover {
+  background: transparent;
+  color: var(--task-dark-green);
+}
+
+/* Popup containing the complete value. */
+.alumni-value-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  width: min(26rem, calc(100vw - 16px));
+  max-height: min(20rem, calc(100vh - 16px));
+  padding: 14px 16px;
+  overflow: auto;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: white;
+  color: #333;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.alumni-value-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  color: var(--task-blue);
+}
+
+.alumni-value-popover-close {
+  min-height: 0;
+  margin: 0;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--task-blue);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.alumni-value-popover-close:hover {
+  background: transparent;
+  color: var(--task-dark-green);
+}
+
+.alumni-value-popover-content {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+/* Keep expand controls discoverable on touch devices. */
+@media (hover: none) {
+  .records-pane .expand-value-button {
+    opacity: 1;
+  }
+}

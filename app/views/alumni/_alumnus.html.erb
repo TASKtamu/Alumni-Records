@@ -2,39 +2,43 @@
   <%# T5-25: Selecting a name opens the record in the sidebar. %>
   <td><%= link_to alumnus.name, alumnus_path(alumnus), data: { turbo_frame: "alumnus_sidebar" } %></td>
   <% if column?("email") %>
-    <td><%= alumnus.email.presence || tag.span("N/A", class: "not-available") %></td>
+    <td>
+      <span class="truncated-value">
+        <%= alumnus.email.presence || tag.span("N/A", class: "not-available") %>
+      </span>
+    </td>
   <% end %>
-
+  
   <% if column?("linkedin_url") %>
     <td class="alumnus-linkedin">
       <% if alumnus.linkedin_url.blank? %>
         <span class="not-available">N/A</span>
       <% elsif (destination = linkedin_profile_url(alumnus.linkedin_url)) %>
-        <%= link_to alumnus.linkedin_url, destination, target: "_blank", rel: "noopener noreferrer",
+        <%= link_to alumnus.linkedin_url, destination,
+              class: "truncated-value",
+              target: "_blank",
+              rel: "noopener noreferrer",
               aria: { label: "#{alumnus.name}'s LinkedIn profile (opens in a new tab)" } %>
       <% else %>
-        <%= alumnus.linkedin_url %>
+        <span class="truncated-value"><%= alumnus.linkedin_url %></span>
       <% end %>
     </td>
   <% end %>
 
+
   <% if column?("company") %>
     <td>
-      <% if alumnus.company.present? %>
-        <%= alumnus.company %>
-      <% else %>
-        <span class="not-available">N/A</span>
-      <% end %>
+      <span class="truncated-value">
+        <%= alumnus.company.presence || tag.span("N/A", class: "not-available") %>
+      </span>
     </td>
   <% end %>
 
   <% if column?("role") %>
     <td>
-      <% if alumnus.role.present? %>
-        <%= alumnus.role %>
-      <% else %>
-        <span class="not-available">N/A</span>
-      <% end %>
+      <span class="truncated-value">
+        <%= alumnus.role.presence || tag.span("N/A", class: "not-available") %>
+      </span>
     </td>
   <% end %>
 
@@ -57,11 +61,13 @@
   <%# T5-26: Values for user-defined fields, in the same order as the headings. %>
   <% @field_definitions.each do |field| %>
     <td>
-      <% if alumnus.custom_value(field.key).present? %>
-        <%= alumnus.custom_value(field.key) %>
-      <% else %>
-        <span class="not-available">N/A</span>
-      <% end %>
+      <span class="truncated-value">
+        <% if alumnus.custom_value(field.key).present? %>
+          <%= alumnus.custom_value(field.key) %>
+        <% else %>
+          <span class="not-available">N/A</span>
+        <% end %>
+      </span>
     </td>
   <% end %>
 

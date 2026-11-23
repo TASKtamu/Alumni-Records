@@ -111,8 +111,10 @@ RSpec.describe "Alumni LinkedIn links", type: :request do
 
       expect(response).to have_http_status(:ok)
       cell = linkedin_cell(alumnus)
+
       expect(cell.text.strip).to eq(invalid_address)
-      expect(cell.element_children).to be_empty
+      expect(cell.css("a, img, script")).to be_empty
+      expect(cell.at_css(".truncated-value").text.strip).to eq(invalid_address)
     end
   end
 
