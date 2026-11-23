@@ -1039,3 +1039,46 @@ textarea::placeholder {
     opacity: 1;
   }
 }
+
+/* Style destructive actions as text links instead of large buttons. */
+.text-action-button,
+.text-action-button:hover,
+.text-action-button:focus-visible {
+  display: inline;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--task-blue);
+  font: inherit;
+  line-height: inherit;
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 2.6px;
+  cursor: pointer;
+}
+
+.text-action-button:hover {
+  color: var(--task-dark-green);
+}
+
+/* Rails button_to generates a form around the button. */
+form:has(> .text-action-button) {
+  display: inline;
+  margin: 0;
+}
+
+.inline-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  white-space: nowrap;
+}
+
+.inline-actions form {
+  display: inline;
+  margin: 0;
+}

@@ -122,10 +122,10 @@
 
     <nav class="alumni-toolbar-links" aria-label="Alumni management">
       <%= link_to "New Alumnus", new_alumnus_path %>
-      <%= link_to "Import CSV", new_alumni_import_path %>
       <%= link_to "Manage Tags", tags_path %>
       <%= link_to "Manage Fields", field_definitions_path %>
       <%= link_to "Manage Administrators", admin_emails_path %>
+      <%= link_to "Import CSV", new_alumni_import_path %>
       <%= link_to "Export XLSX",
         export_alumni_path(
           q: @query,

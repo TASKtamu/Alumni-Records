@@ -40,8 +40,9 @@
       <p>Click an alumnus below to add or remove this tag.</p>
       <%= link_to "Rename", edit_tag_path(@selected_tag) %>
       <%= button_to "Delete tag", tag_path(@selected_tag), method: :delete,
-            aria: { label: "Delete #{@selected_tag.name}" },
-            data: { turbo_confirm: "Delete the tag #{@selected_tag.name}? It will be removed from all alumni." } %>
+          class: "text-action-button",
+          aria: { label: "Delete #{@selected_tag.name}" },
+          data: { turbo_confirm: "Delete the tag #{@selected_tag.name}? It will be removed from all alumni." } %>
     <% else %>
       <p>Sign in as an executive to add or remove this tag.</p>
     <% end %>
