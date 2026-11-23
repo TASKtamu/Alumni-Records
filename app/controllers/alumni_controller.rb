@@ -16,6 +16,9 @@ class AlumniController < ApplicationController
   def index
     sortable = Alumnus::SORTABLE_COLUMNS - restricted_fields
     @sort = params[:sort] if sortable.include?(params[:sort])
+    # A direction means nothing on its own, so it is only read once a sortable
+    # column has been accepted.
+    @dir = params[:dir] if @sort && Alumnus::SORT_DIRECTIONS.include?(params[:dir])
     @query = params[:q]
     @name_filter = params[:name].presence
     @company_filter = params[:company].presence unless restricted_fields.include?("company")
@@ -28,7 +31,7 @@ class AlumniController < ApplicationController
                        .filter_by_company(@company_filter)
                        .filter_by_role(@role_filter)
                        .filter_by_tag(@tag_filter)
-                       .sorted_by(@sort)
+                       .sorted_by(@sort, @dir)
                        .includes(:tags)
 
     @names = searched.distinct.pluck(:name).compact_blank.sort

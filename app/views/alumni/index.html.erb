@@ -4,6 +4,7 @@
 
 <%= form_with url: alumni_path, method: :get, class: "alumni-search" do |form| %>
   <%= form.hidden_field :sort, value: @sort %>
+  <%= form.hidden_field :dir, value: @dir %>
   <%= form.hidden_field :name, value: @name_filter %>
   <%= form.hidden_field :company, value: @company_filter %>
   <%= form.hidden_field :role, value: @role_filter %>
@@ -14,12 +15,13 @@
         placeholder: "Search by name, email, company, or role" %>
   <%= form.submit "Search", name: nil %>
   <% if @query.present? %>
-    <%= link_to "Clear search", alumni_path(sort: @sort, name: @name_filter, company: @company_filter, role: @role_filter, tag_id: @tag_filter) %>
+    <%= link_to "Clear search", alumni_path(sort: @sort, dir: @dir, name: @name_filter, company: @company_filter, role: @role_filter, tag_id: @tag_filter) %>
   <% end %>
 <% end %>
 
 <%= form_with url: alumni_path, method: :get, class: "alumni-filters" do |form| %>
   <%= form.hidden_field :sort, value: @sort %>
+  <%= form.hidden_field :dir, value: @dir %>
   <%= form.hidden_field :q, value: @query %>
 
   <%= render "autocomplete_filter", form: form, field: :name, label: "Filter by name", value: @name_filter, options: @names %>
@@ -41,7 +43,7 @@
 
   <%= form.submit "Filter" %>
   <% if any_alumni_filters_applied? %>
-    <%= link_to "Clear filters", alumni_path(sort: @sort, q: @query) %>
+    <%= link_to "Clear filters", alumni_path(sort: @sort, dir: @dir, q: @query) %>
   <% end %>
 <% end %>
 
@@ -83,7 +85,7 @@
             <% if column?("company") %><th><%= sortable_alumni_header("Company", "company") %></th><% end %>
             <% if column?("role") %><th><%= sortable_alumni_header("Role", "role") %></th><% end %>
             <% if column?("tags") %><th>Tags</th><% end %>
-            <% if column?("years_involved") %><th>Years Involved</th><% end %>
+            <% if column?("years_involved") %><th><%= sortable_alumni_header("Years Involved", "years_involved") %></th><% end %>
             <%= render "alumni/custom_column_headers" %>
             <%# Actions and Select both stay pinned to the right edge, so neither
                 one depends on how wide the table has grown. %>
@@ -127,6 +129,7 @@
           export_alumni_path(
             q: @query,
             sort: @sort,
+            dir: @dir,
             name: @name_filter,
             company: @company_filter,
             role: @role_filter,
