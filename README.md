@@ -24,6 +24,7 @@ An alumni record-keeping web application for TASK Consulting, a student consulti
 - [Support](#support)
 - [Contact](#contact)
 - [Credits and Acknowledgements](#credits-and-acknowledgements)
+  - [AI Use](#ai-use)
 
 ## Description
 
@@ -40,12 +41,15 @@ bulk from a spreadsheet.
 
 - **Alumni directory** — browse every alumnus with name, email, LinkedIn, company, role and years involved.
 - **Search and filter** — search across name, email, company and role, then narrow by name, company, role or tag.
-- **Sorting** — click a column heading to sort the directory alphabetically.
+- **Sorting** — click supported column headings to sort alumni records, including sorting by years involved.
 - **Google sign-in** — executives authenticate with a Google account; only `tamu.edu` addresses are accepted.
 - **Record management** — signed-in executives create, edit and delete alumni records.
 - **Tags** — group alumni by career archetype and filter the directory by tag.
 - **Custom fields** — executives add their own fields, such as Phone Number, without a developer, a database migration or a redeploy. Each field can be visible to all members or restricted to executives.
 - **CSV import** — upload a spreadsheet, map its columns to fields, preview the result, and resolve duplicates before anything is saved.
+- **XLSX export** — export selected alumni fields to an Excel spreadsheet while preserving applied search, sorting, and filtering options.
+- **Bulk deletion** — executives can select and delete multiple alumni records at once.
+- **Alumni notes** — executives can add and manage notes associated with alumni records.
 - **In-app help** — separate help and training pages for members and for executives.
 
 ## Usage
@@ -64,6 +68,9 @@ bulk from a spreadsheet.
 3. Use **Manage Tags** to create tags and attach them to alumni.
 4. Use **Manage Fields** to add a field to every alumni record. Choose its type and whether members can see it.
 5. Use **Import CSV** to load records from a spreadsheet. You will map each column, review a preview, and choose what to do about rows that match an existing alumnus before anything is written.
+6. Use **Export XLSX** to select the fields to include in an Excel file. The export respects the current search, sorting, and filtering options.
+7. Use the row-selection checkboxes and bulk delete controls to remove multiple alumni records when needed. Review the selection before confirming deletion.
+8. Add or update alumni notes when managing records.
 
 Both roles can open the in-app **Help** menu in the bottom-right corner for step-by-step guides.
 
@@ -149,6 +156,8 @@ GOOGLE_CLIENT_SECRET=your-client-secret
 `dotenv-rails` loads this file automatically in development and test, so no extra step is needed
 after creating it. Restart the Rails server after changing it.
 
+**Alternative Docker setup:** Environment variables can also be passed when creating the Docker container using Docker's `--env-file` option. Supply the path to the `.env` file when running `docker run`. If Docker-provided environment variables change, recreate the container to load the updated values.
+
 **Registering your callback URL.** Sign-in fails until the exact address you use is listed as an
 authorized redirect URI on the OAuth client. Add every address you use:
 
@@ -182,10 +191,10 @@ Starting fresh:
 
 1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and make sure it is running.
 
-2. Clone this repository, for example to `C:\csce431\TASK-501`:
+2. Clone this repository, for example to `C:\csce431\Alumni-Records`:
 
    ```bash
-   git clone https://github.com/FA26-CSCE431-software-engineering/TASK-501.git
+   git clone https://github.com/TASKtamu/Alumni-Records.git
    ```
 
 3. Pull the class image and start a container, mounting the folder that *contains* your clone:
@@ -196,7 +205,7 @@ Starting fresh:
    ```
 
    Replace `<path-to-your-csce431-folder>` with the parent folder, for example `C:\csce431`, not
-   the `TASK-501` folder itself. `--name task501` is only a label; name it whatever you like.
+   the `Alumni-Records` folder itself. `--name task501` is only a label; name it whatever you like.
 
 4. Create your `.env` file as described in [Environment Variables and Required Files](#environment-variables-and-required-files).
 
@@ -204,7 +213,7 @@ Starting fresh:
 
    ```bash
    docker exec -it <container name> bash
-   cd /csce431/TASK-501
+   cd /csce431/Alumni-Records
    bundle install
    bundle exec rails db:create db:migrate db:seed
    ```
@@ -219,7 +228,7 @@ Starting fresh:
 Inside the container:
 
 ```bash
-cd /csce431/TASK-501
+cd /csce431/Alumni-Records
 bundle exec rails server -b 0.0.0.0
 ```
 
@@ -229,8 +238,9 @@ Then open http://localhost:3000 in a browser.
   container and your browser cannot reach it.
 - Always use `bundle exec rails`, not `rails` or `bin/rails`. The container has more than one
   Rails version installed, and `bundle exec` selects the one `Gemfile.lock` expects.
-- Run `bundle exec rails db:migrate db:seed` again whenever you pull new migrations. Open a second
-  shell with `docker exec -it <container name> bash` to do this while the server is running.
+- Run `bundle exec rails db:migrate` whenever you pull new migrations. Open a second shell with
+  `docker exec -it <container name> bash` if the server is already running. Only run `db:seed`
+  when sample data needs to be initialized or intentionally reset.
 - If the site looks unstyled or out of date, check for a stale `public/assets` folder. Files there
   are served ahead of the live asset pipeline. Remove it with `rm -rf public/assets` and restart
   the server.
@@ -258,17 +268,20 @@ bundle exec brakeman --no-pager
 
 - Branch off `main` using the Jira story key, for example `T5-26-add-new-columns-field-functionality`.
 - Open a pull request into `main` when the story is ready for review.
-- Fill in the maintainability PR template, get at least one teammate's review, and wait for a
-  passing CI check before merging.
+- Fill in the maintainability PR template, get at least one teammate's review, and verify
+  the required tests, linting, and security checks before merging (through CI when available,
+  or documented local runs otherwise).
 - Prefer **Squash and merge** so `main` keeps one clear commit per story.
 
 ## Deployment
 
-The application is hosted on Heroku and deploys from this repository.
+The production application is hosted on Heroku and connected to TASK Consulting's GitHub repository,
+`TASKtamu/Alumni-Records`, using the `main` branch. The original classroom repository remains
+available as a record of development work.
 
 **Deploying an update**
 
-1. Confirm the change is merged into `main` and that its CI checks passed.
+1. Confirm the change is merged into `main` and that the required tests, linting, and security checks have passed, either through CI or verified local runs.
 2. Open the Heroku dashboard, select the app, then the **Deploy** tab.
 3. Under **Manual deploy**, confirm the branch is `main` and choose **Deploy Branch**.
 4. Watch the build log for the release phase. Database changes appear as `migrated` lines.
@@ -284,7 +297,7 @@ assuming the deployed commit matches `main`.
 1. Create the app and attach the **Heroku Postgres** add-on. `DATABASE_URL` is set automatically.
 2. Under **Settings → Reveal Config Vars**, add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 3. Add the new app's callback URL to the Google OAuth client as an authorized redirect URI.
-4. Connect the app to this GitHub repository and deploy `main`.
+4. Connect the app to TASK Consulting's GitHub repository (`TASKtamu/Alumni-Records`) and deploy `main`.
 5. Restart the dynos after any config var change (**More → Restart all dynos**). A new value does
    not always take effect until the application restarts, and sign-in keeps failing with an
    `invalid_client` error until it does.
@@ -306,8 +319,13 @@ quick; data that was never backed up cannot be recovered.
 
 ## CI/CD
 
-**Continuous integration.** A GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every
-push and every pull request:
+**Continuous integration.** A GitHub Actions workflow (`.github/workflows/ci.yml`) is configured
+for pushes and pull requests. However, GitHub Actions was disabled by the course organization
+during the final release, so the team ran the required checks locally. Final verification on
+November 23, 2026: RSpec 331 examples, 0 failures (97.45% line coverage); RuboCop 94 files,
+0 offenses; Brakeman 0 errors or warnings; importmap audit found no vulnerable packages.
+
+The workflow defines these jobs:
 
 | Job | Command |
 |---|---|
@@ -316,7 +334,8 @@ push and every pull request:
 | Lint | `bin/rubocop -f github` |
 | Tests | `bin/rails db:test:prepare` then `bundle exec rspec` |
 
-The test job runs against a PostgreSQL service container.
+When GitHub Actions is enabled, the test job uses a PostgreSQL service container.
+The workflow was not running during the final handoff.
 
 **Continuous deployment.** Deploys are performed manually from the Heroku **Deploy** tab so that a
 release is always a deliberate action. Database migrations run automatically in the release phase.
@@ -332,23 +351,17 @@ release is always a deliberate action. Database migrations run automatically in 
 | Database | Heroku Postgres | Heroku, Resources tab |
 | Web server | Puma | `Procfile` |
 | Sign-in | Google OAuth 2.0, `tamu.edu` only | Google Cloud Console |
-| Source repository | `FA26-CSCE431-software-engineering/TASK-501` | GitHub |
+| Production source repository | `TASKtamu/Alumni-Records` | TASK Consulting GitHub |
+| Classroom development repository | `FA26-CSCE431-software-engineering/TASK-501` | Course GitHub organization |
 
-Authorized owners for each item, and the status of transferring them to TASK, are recorded in the
-maintenance documentation listed under [Documentation](#documentation). No passwords, keys or
+TASK's customer representative was granted the Owner role for the Google Cloud project used
+for OAuth authentication on November 23, 2026. Authorized owners and handoff arrangements
+are recorded in the maintenance documentation listed under [Documentation](#documentation). No passwords, keys or
 secret values are stored in this repository; they live only in the Heroku config vars and the
 Google Cloud Console.
 
 ## Known Limitations
 
-- **Sign-in depends on a Google Cloud project that TASK does not own.** The OAuth client lives in
-  a personal Google Cloud project. If that account closes or the credentials are revoked, nobody
-  can sign in to either application until a new OAuth client is registered under a
-  TASK-controlled account and `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are replaced. Public
-  browsing keeps working; administrative access does not. Transfer is tracked and outstanding.
-- **The source repository is not owned by TASK.** The code is held in the course GitHub
-  organization, which TASK cannot access. Transferring it, or creating a TASK-owned repository
-  and reconnecting Heroku, is outstanding.
 - **The TASK organizational address cannot sign in.** `tasktamu@tamu.edu` owns the Heroku
   application but has no Google identity, so administrative access is held by approved individual
   `tamu.edu` accounts. Add an incoming officer at `/admin_emails` before removing an outgoing
@@ -394,15 +407,13 @@ Problems with the application should be reported by email to the maintainer name
 time it happened. For an outage, the Heroku **Activity** tab shows whether a recent release caused
 it.
 
-While the repository is held in the course GitHub organization, TASK cannot open its issue
-tracker, so email is the supported reporting channel.
+TASK Consulting owns the production repository at
+https://github.com/TASKtamu/Alumni-Records. Application issues should be reported through the
+support process described in the Deployment & Support Plan.
 
-**Course support for this project ends on November 23, 2026.** Until that date, the team named
-below is available to answer questions, fix defects, and walk a TASK officer through any procedure
-in the maintenance documentation. After that date the application and its documentation are
-TASK's responsibility, and the team should not be relied on for configuration changes,
-deployments, or recovery. Anything TASK needs explained in person should be scheduled before
-November 23.
+**Course support for this project ended on November 23, 2026.** After that date, TASK Consulting
+is responsible for application maintenance, configuration changes, deployments, and recovery.
+The Deployment & Support Plan documents the relevant procedures and ownership arrangements.
 
 ## Contact
 
@@ -423,3 +434,9 @@ November 23.
 - **Course:** CSCE 431 Software Engineering, Texas A&M University
 - **Docker image:** `paulinewade/csce431:sp26v1`
 
+
+### AI Use
+
+AI tools were used to assist with development tasks such as debugging, understanding code,
+and reviewing possible solutions. Team members reviewed and verified AI-assisted work before
+including it in the application.
