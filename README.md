@@ -440,3 +440,5 @@ The Deployment & Support Plan documents the relevant procedures and ownership ar
 AI tools were used to assist with development tasks such as debugging, understanding code,
 and reviewing possible solutions. Team members reviewed and verified AI-assisted work before
 including it in the application.
+
+<!-- CI verification for final project turnover. -->
